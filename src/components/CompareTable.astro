@@ -1,0 +1,48 @@
+---
+import { compareCols, compareRows } from '../data/content';
+---
+
+<div class="table-wrap compare" tabindex="0" role="region" aria-label="Comparatif des solutions">
+  <table class="table">
+    <caption class="visually-hidden">Comparatif : fabricant en vente directe, plafond tendu imprimé et Luméa</caption>
+    <thead>
+      <tr>
+        <th scope="col"><span class="visually-hidden">Critère</span></th>
+        {compareCols.map((c, i) => <th scope="col" class:list={[i === 2 && 'is-us']}>{c}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        compareRows.map((r) => (
+          <tr>
+            <th scope="row">{r.label}</th>
+            {r.values.map((v, i) => (
+              <td class:list={[i === 2 && 'is-us']}>
+                {i === 2 ? <strong>{v}</strong> : v}
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .compare tbody th {
+    font-weight: 700;
+    width: 28%;
+  }
+  .compare td {
+    width: 24%;
+  }
+  .compare .is-us {
+    background: var(--bleu-05);
+    box-shadow: inset 4px 0 0 var(--jaune);
+  }
+  .compare thead .is-us {
+    background: var(--bleu);
+    color: var(--blanc);
+    box-shadow: inset 4px 0 0 var(--jaune);
+  }
+</style>

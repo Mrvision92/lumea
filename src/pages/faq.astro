@@ -1,0 +1,147 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import FaqList from '../components/FaqList.astro';
+import { faqGroups, type FaqGroup } from '../data/faq';
+import { usages } from '../data/usages';
+import { ctas } from '../data/site';
+
+const groups: FaqGroup[] = [
+  ...faqGroups,
+  { title: 'Selon votre activité', items: usages.flatMap((u) => u.faq) },
+];
+const slug = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: groups.flatMap((g) =>
+      g.items.map((it) => ({
+        '@type': 'Question',
+        name: it.q,
+        acceptedAnswer: { '@type': 'Answer', text: it.a },
+      })),
+    ),
+  },
+];
+---
+
+<Base
+  title="Questions fréquentes : fenêtres virtuelles et plafonds ciel | Luméa"
+  description="Rendu, pose, lumière, prix, entretien et garanties : les réponses aux questions qu’on nous pose avant une démonstration à Nice, Cannes et Monaco."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    crumbs={[{ label: 'Questions fréquentes' }]}
+    eyebrow="Questions fréquentes"
+    title="Vos questions, nos *réponses*"
+    lead="Tout ce qu’on nous demande avant une démonstration. Une question reste sans réponse ? Posez-la-nous directement."
+  >
+    <a class="btn btn--ghost" href={ctas.primary.href}>Poser ma question <span class="arrow" aria-hidden="true">→</span></a>
+  </PageHero>
+
+  <section class="faqpage" aria-label="Questions par thème">
+    <div class="container faqpage__grid">
+      <nav class="faqpage__nav" aria-label="Thèmes">
+        <ul role="list">
+          {
+            groups.map((g) => (
+              <li>
+                <a href={`#${slug(g.title)}`}>
+                  {g.title} <span class="faqpage__n">{g.items.length}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="faqpage__groups">
+        {
+          groups.map((g) => (
+            <section id={slug(g.title)} class="faqpage__group" aria-labelledby={`${slug(g.title)}-t`}>
+              <h2 id={`${slug(g.title)}-t`}>{g.title}</h2>
+              <FaqList items={g.items} />
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .faqpage {
+    padding-bottom: var(--space-section);
+  }
+  .faqpage__grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .faqpage__nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .faqpage__nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0.4rem 0.6rem 0.4rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--bleu-40);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      border-color 0.2s var(--ease),
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+  .faqpage__nav a:hover {
+    border-color: var(--bleu);
+    background: var(--bleu);
+    color: var(--blanc);
+  }
+  .faqpage__n {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 999px;
+    background: var(--jaune);
+    color: var(--bleu);
+    font-size: 0.8125rem;
+  }
+  .faqpage__groups {
+    display: grid;
+    gap: clamp(3rem, 2rem + 3vw, 4.5rem);
+  }
+  .faqpage__group h2 {
+    margin-bottom: 1rem;
+  }
+  @media (min-width: 1000px) {
+    .faqpage__grid {
+      grid-template-columns: 260px 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    .faqpage__nav {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+    .faqpage__nav ul {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .faqpage__nav a {
+      justify-content: space-between;
+    }
+  }
+</style>

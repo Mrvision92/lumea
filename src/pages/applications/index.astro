@@ -1,0 +1,129 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import UsageCards from '../../components/UsageCards.astro';
+import { usages, usageUrl } from '../../data/usages';
+import { byCode, productUrl } from '../../data/products';
+import { plain } from '../../lib/text';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: new URL('/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 2, name: 'Applications', item: new URL('/applications/', Astro.site).toString() },
+    ],
+  },
+];
+---
+
+<Base
+  title="Fenêtres virtuelles pour cafés, hôtels, cabinets et bureaux | Luméa"
+  description="Cafés, hôtels et spas, cabinets de santé, bureaux : une fenêtre virtuelle ou un plafond ciel adapté à chaque lieu, à Nice, Cannes et Monaco."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    crumbs={[{ label: 'Applications' }]}
+    eyebrow="Applications"
+    title="Chaque lieu a sa pièce *oubliée*"
+    lead="La salle du bas, la cabine du sous-sol, les chambres sur cour, le bureau intérieur. Nous adaptons la solution, le visuel et le calendrier de pose à votre activité."
+  />
+
+  <section class="apps-cards" aria-label="Choisissez votre lieu">
+    <div class="container">
+      <UsageCards headingLevel="h2" />
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="apps-detail-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">En détail</p>
+        <h2 id="apps-detail-title">Ce que nous proposons, lieu par <span class="hl hl-anim">lieu</span></h2>
+      </div>
+      <ul role="list" class="apps">
+        {
+          usages.map((u, i) => (
+            <li class="app" data-reveal style={`--d:${i % 2}`}>
+              <p class="eyebrow">{u.eyebrow}</p>
+              <h3 class="h2">
+                <a href={usageUrl(u)}>{plain(u.h1)}</a>
+              </h3>
+              <p>{u.offer}</p>
+              <ul role="list" class="app__products">
+                {u.products.map((code) => {
+                  const p = byCode(code);
+                  return (
+                    <li>
+                      <a href={productUrl(p)}>{p.name}</a>
+                    </li>
+                  );
+                })}
+              </ul>
+              <a class="link" href={usageUrl(u)} aria-hidden="true" tabindex="-1">
+                Voir la page {u.name.toLowerCase()} <span>→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .apps-cards {
+    padding-bottom: var(--space-section);
+  }
+  .apps {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .app {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    justify-items: start;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--radius);
+    border: var(--stroke) solid var(--bleu);
+    background: var(--blanc);
+  }
+  .app h3 {
+    font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  }
+  .app h3 a {
+    text-decoration: none;
+  }
+  .app h3 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .app__products {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .app__products a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    background: var(--bleu-05);
+    border: 1px solid var(--bleu-20);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .app__products a:hover {
+    border-color: var(--bleu);
+  }
+  @media (min-width: 900px) {
+    .apps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

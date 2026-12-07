@@ -1,0 +1,112 @@
+---
+import { Picture } from 'astro:assets';
+import { usages, usageUrl } from '../data/usages';
+interface Props {
+  exclude?: string;
+  headingLevel?: 'h2' | 'h3';
+}
+const { exclude, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const list = usages.filter((u) => u.key !== exclude);
+---
+
+<ul role="list" class:list={['usages', list.length === 3 && 'usages--3']}>
+  {
+    list.map((u, i) => (
+      <li class="usage" data-reveal style={`--d:${i}`}>
+        <div class="usage__media frame frame--arch">
+          <Picture
+            src={u.image.src}
+            alt=""
+            widths={[360, 560, 800]}
+            sizes="(min-width: 1100px) 22vw, (min-width: 640px) 45vw, 90vw"
+            formats={['avif', 'webp']}
+            quality={76}
+            loading="lazy"
+          />
+          <span class="media-tag">{u.image.kind === 'ia' ? 'Illustration IA' : 'Illustration d’ambiance'}</span>
+        </div>
+        <H class="usage__title">
+          <a href={usageUrl(u)}>{u.cardTitle}</a>
+        </H>
+        <p class="usage__text">{u.cardText}</p>
+        <span class="usage__more" aria-hidden="true">
+          Voir les solutions <span class="arrow">→</span>
+        </span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .usages {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 2.5rem 1.5rem;
+  }
+  .usage {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0.6rem;
+  }
+  .usage__media {
+    aspect-ratio: 4 / 5;
+    margin-bottom: 0.75rem;
+  }
+  .usage__media :global(img) {
+    transition: transform 0.9s var(--ease);
+  }
+  .usage:hover .usage__media :global(img) {
+    transform: scale(1.04);
+  }
+  .usage__title {
+    font-size: 1.3125rem;
+  }
+  .usage__title a {
+    text-decoration: none;
+  }
+  .usage__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .usage__title a:focus-visible {
+    outline: none;
+  }
+  .usage:has(a:focus-visible) {
+    outline: 3px solid var(--bleu);
+    outline-offset: 8px;
+    border-radius: var(--radius);
+  }
+  .usage__text {
+    font-size: 0.9875rem;
+  }
+  .usage__more {
+    font-weight: 700;
+    font-size: 0.9375rem;
+    display: inline-flex;
+    gap: 0.4em;
+    margin-top: 0.25rem;
+    width: fit-content;
+    border-bottom: 2px solid var(--bleu-20);
+    transition: border-color 0.25s var(--ease);
+  }
+  .usage:hover .usage__more {
+    border-color: var(--jaune);
+  }
+  .usage .arrow {
+    transition: transform 0.25s var(--ease);
+  }
+  .usage:hover .arrow {
+    transform: translateX(3px);
+  }
+  @media (min-width: 1100px) {
+    .usages {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .usages--3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

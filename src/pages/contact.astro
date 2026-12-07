@@ -1,0 +1,131 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Value from '../components/Value.astro';
+import { site } from '../data/site';
+
+const { contact } = site;
+const next = [
+  { title: 'Nous vous rappelons', text: 'Sous 24 heures ouvrées, pour comprendre votre pièce et votre activité.' },
+  { title: 'Nous venons vous montrer', text: 'Trente minutes dans votre local, avec une fenêtre de démonstration. Ou une simulation sur photo sous 48 heures.' },
+  { title: 'Vous recevez un devis ferme', text: 'Au prix posé, sans supplément, avec le délai de pose écrit.' },
+];
+---
+
+<Base
+  title="Réserver une démonstration gratuite | Luméa — Nice, Cannes, Monaco"
+  description="Démonstration gratuite et sans engagement dans votre local, ou simulation sur photo de votre pièce sous 48 heures. Rappel sous 24 heures ouvrées."
+  cta={false}
+>
+  <section class="contact">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Contact' }]} />
+      <div class="contact__grid">
+        <div class="contact__aside">
+          <div class="stack">
+            <p class="eyebrow">Démonstration gratuite</p>
+            <h1>Voyons ce que votre pièce peut <span class="hl hl-anim">devenir</span></h1>
+            <p class="lead">Gratuit et sans engagement, pour les professionnels de Nice, Cannes et Monaco.</p>
+          </div>
+
+          <ol role="list" class="next">
+            {
+              next.map((n, i) => (
+                <li>
+                  <span class="pill-num" aria-hidden="true">{i + 1}</span>
+                  <div>
+                    <h2 class="h3">{n.title}</h2>
+                    <p>{n.text}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+
+          <div class="direct">
+            <p class="direct__head">Vous préférez nous appeler ?</p>
+            <p class="direct__phone">
+              {contact.phoneHref ? <a href={`tel:${contact.phoneHref}`}>{contact.phone}</a> : <Value v={contact.phone} />}
+            </p>
+            <p class="small">{contact.hours}</p>
+            <p class="small">
+              {contact.email.includes('@') ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <Value v={contact.email} />}
+            </p>
+          </div>
+        </div>
+
+        <div class="contact__form">
+          <h2 class="visually-hidden">Formulaire de demande</h2>
+          <ContactForm id="form-contact" />
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact {
+    padding-block: clamp(1.5rem, 1rem + 1.5vw, 2.25rem) var(--space-section);
+  }
+  .contact__grid {
+    display: grid;
+    gap: 3rem;
+    margin-top: clamp(1.75rem, 1rem + 2.5vw, 3.25rem);
+  }
+  .contact__aside {
+    display: grid;
+    gap: 2.5rem;
+    align-content: start;
+  }
+  .contact__aside h1 {
+    font-size: clamp(2.25rem, 1.5rem + 2.8vw, 3.25rem);
+  }
+  .next {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .next li {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .next h2 {
+    margin-bottom: 0.2rem;
+  }
+  .direct {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: var(--bleu-05);
+    border-left: 6px solid var(--jaune);
+  }
+  .direct__head {
+    font-weight: 700;
+  }
+  .direct__phone {
+    font-family: var(--titre);
+    font-weight: 700;
+    font-size: 1.5rem;
+  }
+  .direct a {
+    text-underline-offset: 0.2em;
+  }
+  .contact__form {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    border: var(--stroke) solid var(--bleu);
+    border-radius: var(--radius);
+  }
+  @media (min-width: 1100px) {
+    .contact__grid {
+      grid-template-columns: 0.75fr 1.25fr;
+      gap: 4.5rem;
+      align-items: start;
+    }
+    .contact__aside {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+</style>

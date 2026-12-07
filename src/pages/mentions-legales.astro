@@ -1,0 +1,95 @@
+---
+import Legal from '../layouts/Legal.astro';
+import Value from '../components/Value.astro';
+import { site } from '../data/site';
+
+const { legal, contact } = site;
+---
+
+<Legal
+  title="Mentions légales | Luméa"
+  heading="Mentions légales"
+  description="Mentions légales du site Luméa : éditeur, hébergeur, propriété intellectuelle et conditions d’utilisation."
+>
+  <p>
+    Informations publiées en application de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie
+    numérique.
+  </p>
+
+  <h2>Éditeur du site</h2>
+  <dl>
+    <dt>Raison sociale</dt>
+    <dd><Value v={legal.companyName} /> (nom commercial : {site.name})</dd>
+    <dt>Forme juridique</dt>
+    <dd><Value v={legal.legalForm} />, au capital de <Value v={legal.capital} /></dd>
+    <dt>Siège social</dt>
+    <dd><Value v={legal.headOffice} /></dd>
+    <dt>Immatriculation</dt>
+    <dd><Value v={legal.registration} /> · SIRET <Value v={legal.siret} /></dd>
+    <dt>TVA intracommunautaire</dt>
+    <dd><Value v={legal.vat} /></dd>
+    <dt>Téléphone</dt>
+    <dd><Value v={contact.phone} /></dd>
+    <dt>E-mail</dt>
+    <dd><Value v={contact.email} /></dd>
+    <dt>Directeur de la publication</dt>
+    <dd><Value v={legal.publicationDirector} /></dd>
+  </dl>
+
+  <h2>Hébergeur</h2>
+  <dl>
+    <dt>Nom</dt>
+    <dd><Value v={legal.host.name} /></dd>
+    <dt>Adresse</dt>
+    <dd><Value v={legal.host.address} /></dd>
+    <dt>Contact</dt>
+    <dd><Value v={legal.host.phone} /></dd>
+  </dl>
+
+  <h2>Un site destiné aux professionnels</h2>
+  <p>
+    Ce site présente une offre réservée aux professionnels (établissements, entreprises, professions libérales) situés à
+    Nice, Cannes, Monaco et dans les environs. Aucune vente n’est conclue en ligne. Les prix sont indiqués à titre
+    indicatif, hors taxes, posés et mis en service ; seul le devis signé fait foi, notamment pour la référence retenue,
+    les dimensions, les performances, le délai de pose et les garanties.
+  </p>
+
+  <h2>Visuels et informations produits</h2>
+  <p>
+    Les visuels du site sont des illustrations d’ambiance. Certains ont été générés par intelligence artificielle et sont
+    signalés comme tels : ils ne représentent pas des installations réalisées par {site.name}. Les produits présentés
+    sont conçus par des fabricants tiers, que nous sélectionnons, posons et mettons en service. Les caractéristiques
+    techniques (dimensions, températures de couleur, durées de vie) proviennent des données de ces fabricants et sont
+    confirmées pour chaque projet dans le devis.
+  </p>
+  <p>
+    Nos solutions créent une ambiance et un confort visuel. Elles ne constituent pas un dispositif médical et ne
+    revendiquent aucun effet thérapeutique.
+  </p>
+
+  <h2>Propriété intellectuelle</h2>
+  <p>
+    La marque {site.name}, son logo, la structure du site et ses textes sont protégés par le droit de la propriété
+    intellectuelle. Toute reproduction ou représentation, totale ou partielle, sans autorisation écrite préalable est
+    interdite. Les marques et produits de tiers éventuellement cités restent la propriété de leurs titulaires.
+  </p>
+
+  <h2>Responsabilité</h2>
+  <p>
+    Nous veillons à l’exactitude des informations publiées et les mettons à jour régulièrement. Elles peuvent toutefois
+    contenir des erreurs ou évoluer : en cas de doute, contactez-nous. Les liens vers des sites tiers sont fournis à titre
+    d’information ; nous ne sommes pas responsables de leur contenu.
+  </p>
+
+  <h2>Données personnelles et cookies</h2>
+  <p>
+    Le traitement des informations envoyées par le formulaire est décrit dans notre
+    <a href="/confidentialite/">politique de confidentialité</a>. Ce site ne dépose aucun cookie de mesure d’audience ou
+    de publicité : voir la page <a href="/cookies/">cookies</a>.
+  </p>
+
+  <h2>Droit applicable</h2>
+  <p>
+    Les présentes mentions sont régies par le droit français. Pour toute question, écrivez-nous à <Value v={contact.email} />.
+  </p>
+</Legal>

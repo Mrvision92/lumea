@@ -1,0 +1,428 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import FaqList from '../../components/FaqList.astro';
+import {
+  categories,
+  productsIn,
+  productUrl,
+  familyLabels,
+  shortSpecs,
+  type CategoryKey,
+  type Product,
+} from '../../data/products';
+import { ctas, formatPrice } from '../../data/site';
+import { productFaq } from '../../data/faq';
+import { plain } from '../../lib/text';
+
+export function getStaticPaths() {
+  return (Object.keys(categories) as CategoryKey[]).map((key) => ({
+    params: { category: categories[key].path.replaceAll('/', '') },
+    props: { key },
+  }));
+}
+
+const { key } = Astro.props as { key: CategoryKey };
+const cat = categories[key];
+const list = productsIn(key);
+const other = categories[key === 'fenetres' ? 'plafonds' : 'fenetres'];
+const families = [...new Set(list.map((p) => p.family))] as Product['family'][];
+const price = (p: Product) => (p.priceFrom ? `à partir de ${formatPrice(p.priceFrom)}` : p.priceLabel);
+
+const choose =
+  key === 'fenetres'
+    ? [
+        { title: 'Un mur libre, un budget maîtrisé', text: 'La fenêtre murale : la plus simple à poser, démontable si vous déménagez.' },
+        { title: 'Un grand mur à habiller', text: 'La fenêtre panoramique, ou un ensemble de panneaux au format de votre mur.' },
+        { title: 'Une ouverture sans relief', text: 'La fenêtre intégrée, après étude de la profondeur et de la structure de la paroi.' },
+      ]
+    : [
+        { title: 'Un faux plafond à dalles', text: 'Les panneaux de ciel 60 × 60 ou 60 × 120 cm prennent la place d’une dalle.' },
+        { title: 'Une cabine ou un fauteuil', text: 'Le ciel circulaire ou rectangulaire, centré au-dessus de la personne.' },
+        { title: 'Une lumière qui vit', text: 'La lumière dynamique ou le ciel vidéo, pour une pièce où l’on reste longtemps.' },
+      ];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: new URL('/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 2, name: cat.name, item: new URL(cat.path, Astro.site).toString() },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: cat.name,
+    itemListElement: list.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: p.name,
+      url: new URL(productUrl(p), Astro.site).toString(),
+    })),
+  },
+];
+---
+
+<Base title={cat.seoTitle} description={cat.meta} image={list[0].images[0].src} jsonLd={jsonLd}>
+  <PageHero crumbs={[{ label: cat.name }]} eyebrow={`${list.length} modèles · prix posés HT`} title={cat.h1} lead={cat.intro}>
+    <div class="btn-row">
+      <a class="btn" href={ctas.primary.href}>{ctas.primary.label} <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href="#comparer">Comparer les modèles</a>
+    </div>
+    <div slot="aside" class="facts">
+      <p class="facts__price">
+        <span class="small">Dès</span>
+        <strong>{formatPrice(Math.min(...list.filter((p) => p.priceFrom).map((p) => p.priceFrom!)))}</strong>
+        <span class="small">HT posé</span>
+      </p>
+      <ul role="list" class="ticks">
+        <li>Prix affichés, devis ferme sans supplément</li>
+        <li>Rendu vu dans votre pièce avant de signer</li>
+        <li>Pose par un électricien qualifié, sans fermer</li>
+        <li>Garantie et maintenance par un interlocuteur local</li>
+      </ul>
+    </div>
+  </PageHero>
+
+  <section class="catalog" aria-labelledby="catalog-title">
+    <div class="container">
+      <div class="catalog__bar">
+        <h2 id="catalog-title" class="h3">Tous les modèles</h2>
+        {
+          families.length > 1 && (
+            <div class="filters" role="group" aria-label="Filtrer les modèles" data-filters>
+              <button type="button" class="filter" aria-pressed="true" data-filter="all">
+                Tout <span class="filter__n">{list.length}</span>
+              </button>
+              {families.map((f) => (
+                <button type="button" class="filter" aria-pressed="false" data-filter={f}>
+                  {familyLabels[f]} <span class="filter__n">{list.filter((p) => p.family === f).length}</span>
+                </button>
+              ))}
+            </div>
+          )
+        }
+        <p class="small catalog__count" aria-live="polite" data-count>{list.length} modèles affichés</p>
+      </div>
+
+      <ul role="list" class="catalog__grid">
+        {
+          list.map((p, i) => (
+            <li data-family={p.family} data-reveal style={`--d:${i % 4}`}>
+              <ProductCard product={p} headingLevel="h3" sizes="(min-width: 1100px) 25vw, (min-width: 700px) 45vw, 90vw" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="choisir-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack">
+          <p class="eyebrow">Choisir</p>
+          <h2 id="choisir-title">Par où <span class="hl hl-anim">commencer</span> ?</h2>
+        </div>
+        <p>
+          Vous n’avez pas à choisir seul : lors de la démonstration, nous regardons votre pièce et vous conseillons le format
+          et la technologie adaptés à votre budget.
+        </p>
+      </div>
+      <ul role="list" class="choose">
+        {
+          choose.map((c, i) => (
+            <li data-reveal style={`--d:${i}`}>
+              <span class="pill-num" aria-hidden="true">{i + 1}</span>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="comparer" aria-labelledby="comparer-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Comparer</p>
+        <h2 id="comparer-title">Les {cat.short.toLowerCase()} côte à <span class="hl hl-anim">côte</span></h2>
+        <p>Formats indicatifs : référence, cotes et performances sont confirmées par écrit dans le devis.</p>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="comparer-title">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Modèle</th>
+              <th scope="col">Format repère</th>
+              <th scope="col">Pose</th>
+              <th scope="col">Prix HT posé</th>
+              <th scope="col">Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              list.map((p) => (
+                <tr>
+                  <th scope="row">
+                    <a class="cmp__name" href={productUrl(p)}>
+                      <span class="cmp__code">{p.code}</span> {p.name}
+                    </a>
+                  </th>
+                  <td>{shortSpecs[p.code]?.format}</td>
+                  <td>{shortSpecs[p.code]?.pose}</td>
+                  <td class="cmp__price">{price(p)}</td>
+                  <td>
+                    <span class="badge" data-tone={p.status.tone}>{p.status.label}</span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="cat-faq-title">
+    <div class="container cat-faq">
+      <div class="stack">
+        <p class="eyebrow">Questions</p>
+        <h2 id="cat-faq-title">Avant de <span class="hl hl-anim">choisir</span></h2>
+        <a class="link" href="/faq/">Toutes les questions <span aria-hidden="true">→</span></a>
+      </div>
+      <FaqList items={productFaq} />
+    </div>
+  </section>
+
+  <section class="section cross" aria-labelledby="cross-title">
+    <div class="container cross__inner">
+      <div class="stack">
+        <p class="eyebrow">Voir aussi</p>
+        <h2 id="cross-title">{other.name}</h2>
+        <p>{plain(other.intro)}</p>
+      </div>
+      <a class="btn btn--ghost" href={other.path}>Voir les {other.short.toLowerCase()} <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .facts {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+    border-radius: var(--radius);
+    border: var(--stroke) solid var(--bleu);
+    background: var(--bleu-02);
+    position: relative;
+    overflow: hidden;
+    max-width: 480px;
+    justify-self: end;
+    width: 100%;
+  }
+  .facts::after {
+    content: '';
+    position: absolute;
+    width: 150px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--jaune);
+    right: -55px;
+    top: -55px;
+  }
+  .facts__price {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--bleu-20);
+  }
+  .facts__price strong {
+    font-family: var(--titre);
+    font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .facts .ticks {
+    font-weight: 600;
+  }
+  @media (max-width: 999px) {
+    .facts {
+      justify-self: start;
+    }
+  }
+  .catalog {
+    padding-bottom: var(--space-section);
+  }
+  .catalog__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    padding-block: 1.25rem;
+    margin-bottom: 2rem;
+    border-block: 1.5px solid var(--bleu-20);
+  }
+  .catalog__count {
+    margin-left: auto;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.45rem 0.6rem 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--bleu-40);
+    background: var(--blanc);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease),
+      border-color 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+  .filter:hover {
+    border-color: var(--bleu);
+  }
+  .filter[aria-pressed='true'] {
+    background: var(--bleu);
+    border-color: var(--bleu);
+    color: var(--blanc);
+  }
+  .filter__n {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding-inline: 0.35rem;
+    border-radius: 999px;
+    background: var(--bleu-10);
+    color: var(--bleu);
+    font-size: 0.8125rem;
+  }
+  .filter[aria-pressed='true'] .filter__n {
+    background: var(--jaune);
+  }
+  .catalog__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 1.5rem;
+  }
+  .catalog__grid li[hidden] {
+    display: none;
+  }
+
+  .choose {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .choose li {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    padding: 1.75rem;
+    border-radius: var(--radius);
+    border: var(--stroke) solid var(--bleu);
+    background: var(--blanc);
+  }
+  @media (min-width: 860px) {
+    .choose {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .cmp__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--titre);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cmp__name:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .cmp__code {
+    padding: 0.15em 0.55em;
+    border-radius: 999px;
+    background: var(--jaune);
+    font-size: 0.75rem;
+  }
+  .cmp__price {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .cat-faq {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 1000px) {
+    .cat-faq {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 5rem;
+      align-items: start;
+    }
+  }
+
+  .cross {
+    padding-block: clamp(3rem, 2rem + 3vw, 5rem);
+  }
+  .cross__inner {
+    display: grid;
+    gap: 1.75rem;
+    align-items: center;
+    padding: clamp(1.75rem, 1rem + 3vw, 3rem);
+    border-radius: var(--radius);
+    border: var(--stroke) solid var(--bleu);
+  }
+  .cross__inner p {
+    max-width: 62ch;
+  }
+  @media (min-width: 900px) {
+    .cross__inner {
+      grid-template-columns: 1fr auto;
+      gap: 3rem;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-filters]').forEach((group) => {
+    const section = group.closest('section')!;
+    const items = section.querySelectorAll<HTMLElement>('[data-family]');
+    const count = section.querySelector<HTMLElement>('[data-count]');
+    const buttons = group.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    buttons.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter;
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        let n = 0;
+        items.forEach((li) => {
+          const show = f === 'all' || li.dataset.family === f;
+          li.hidden = !show;
+          if (show) {
+            n++;
+            li.classList.add('is-visible');
+          }
+        });
+        if (count) count.textContent = `${n} modèle${n > 1 ? 's' : ''} affiché${n > 1 ? 's' : ''}`;
+      }),
+    );
+  });
+</script>

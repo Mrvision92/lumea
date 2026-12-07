@@ -1,0 +1,101 @@
+---
+import Legal from '../layouts/Legal.astro';
+import Value from '../components/Value.astro';
+import { site } from '../data/site';
+
+const { legal, contact, form } = site;
+---
+
+<Legal
+  title="Politique de confidentialité | Luméa"
+  heading="Politique de confidentialité"
+  description="Quelles données Luméa collecte via son formulaire, pourquoi, combien de temps elles sont conservées et comment exercer vos droits."
+>
+  <p>
+    Cette page explique quelles informations nous recevons lorsque vous nous écrivez, ce que nous en faisons et comment
+    exercer vos droits, conformément au règlement (UE) 2016/679 (RGPD) et à la loi Informatique et Libertés.
+  </p>
+
+  <h2>Qui est responsable de vos données ?</h2>
+  <p>
+    <Value v={legal.companyName} />, <Value v={legal.headOffice} />, exploitant le nom commercial {site.name}. Pour toute
+    question sur vos données : <Value v={contact.email} />.
+  </p>
+
+  <h2>Quelles données collectons-nous ?</h2>
+  <p>Uniquement celles que vous saisissez dans le formulaire de demande :</p>
+  <ul>
+    <li>votre demande (démonstration, simulation ou partenariat), le type de lieu et la ville ;</li>
+    <li>la pièce concernée, le nombre de pièces, le délai souhaité et votre message ;</li>
+    <li>la photo de la pièce, si vous choisissez d’en joindre une ;</li>
+    <li>votre nom, votre établissement, votre téléphone et votre adresse e-mail.</li>
+  </ul>
+  <p>
+    Lors de la consultation du site, l’hébergeur enregistre par ailleurs des données techniques de connexion (adresse IP,
+    date, page demandée) nécessaires au fonctionnement et à la sécurité du service. Nous n’utilisons aucun outil de mesure
+    d’audience ni de publicité.
+  </p>
+
+  <h2>Pourquoi et sur quelle base ?</h2>
+  <ul>
+    <li>
+      <strong>Répondre à votre demande</strong> : vous rappeler, organiser la démonstration, préparer la simulation et le
+      devis. Base légale : mesures précontractuelles prises à votre demande.
+    </li>
+    <li>
+      <strong>Assurer le suivi de nos échanges professionnels</strong> : relance raisonnable sur votre projet. Base légale :
+      notre intérêt légitime à développer notre activité auprès des professionnels.
+    </li>
+    <li>
+      <strong>Sécuriser le site</strong> : données techniques de connexion. Base légale : intérêt légitime.
+    </li>
+  </ul>
+  <p>Vos données ne sont jamais vendues ni utilisées pour une prise de décision automatisée.</p>
+
+  <h2>Qui peut y accéder ?</h2>
+  <ul>
+    <li>les personnes de {site.name} chargées de votre demande ;</li>
+    <li>notre prestataire de réception des formulaires : <Value v={form.provider} /> ;</li>
+    <li>notre hébergeur : <Value v={legal.host.name} /> ;</li>
+    <li>le cas échéant, l’électricien qualifié chargé de votre pose, pour les seules informations utiles à l’intervention.</li>
+  </ul>
+  <p>
+    Si l’un de ces prestataires est établi hors de l’Union européenne, le transfert est encadré par une décision
+    d’adéquation de la Commission européenne ou par des clauses contractuelles types.
+  </p>
+
+  <h2>Combien de temps les conservons-nous ?</h2>
+  <ul>
+    <li>
+      <strong>Demandes sans suite</strong> : 3 ans au plus après notre dernier échange, photo comprise, puis suppression.
+    </li>
+    <li>
+      <strong>Clients</strong> : pendant la relation commerciale, puis le temps des délais légaux de prescription ; les
+      pièces comptables sont conservées 10 ans.
+    </li>
+    <li>
+      <strong>Données de connexion</strong> : par l’hébergeur, pour la durée nécessaire à la sécurité du site et au
+      respect de ses obligations légales.
+    </li>
+  </ul>
+
+  <h2>Vos droits</h2>
+  <p>
+    Vous pouvez accéder à vos données, les rectifier, les faire effacer, en limiter le traitement, vous opposer à leur
+    utilisation, en demander la portabilité et définir des directives sur leur sort après votre décès. Écrivez-nous à
+    <Value v={contact.email} /> ou à <Value v={legal.headOffice} /> : nous vous répondons dans un délai d’un mois.
+  </p>
+  <p>
+    Si vous estimez, après nous avoir contactés, que vos droits ne sont pas respectés, vous pouvez adresser une
+    réclamation à la CNIL (<a href="https://www.cnil.fr" rel="noopener">www.cnil.fr</a>).
+  </p>
+
+  <h2>Sécurité</h2>
+  <p>
+    Le site est servi en connexion chiffrée (HTTPS) et l’accès aux demandes reçues est limité aux personnes qui les
+    traitent.
+  </p>
+
+  <h2>Cookies</h2>
+  <p>Ce site ne dépose aucun cookie de mesure d’audience ou de publicité. Détails sur la page <a href="/cookies/">cookies</a>.</p>
+</Legal>

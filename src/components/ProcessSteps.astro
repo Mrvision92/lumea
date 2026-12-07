@@ -1,0 +1,84 @@
+---
+import { steps } from '../data/content';
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<ol class:list={['steps', compact && 'steps--compact']} role="list">
+  {
+    steps.map((s, i) => (
+      <li class="step" data-reveal style={`--d:${i}`}>
+        <span class="pill-num" aria-hidden="true">{i + 1}</span>
+        <h3 class="step__title">
+          <span class="visually-hidden">Étape {i + 1} : </span>
+          {s.title}
+        </h3>
+        <p class="step__text">{s.text}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps {
+    display: grid;
+    gap: 2rem;
+    counter-reset: step;
+  }
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1.1rem;
+    row-gap: 0.4rem;
+    align-items: start;
+  }
+  .step .pill-num {
+    grid-row: span 2;
+    position: relative;
+    z-index: 1;
+  }
+  .step__title {
+    font-size: 1.1875rem;
+    padding-top: 0.45rem;
+  }
+  .step__text {
+    font-size: 0.9875rem;
+  }
+  /* Fil reliant les étapes */
+  .step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(1.25rem - 1px);
+    top: 2.75rem;
+    bottom: -1.75rem;
+    width: 2px;
+    background: var(--bleu-20);
+  }
+  @media (min-width: 1000px) {
+    .steps:not(.steps--compact) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2rem;
+    }
+    .steps:not(.steps--compact) .step {
+      grid-template-columns: 1fr;
+      row-gap: 0.75rem;
+    }
+    .steps:not(.steps--compact) .step .pill-num {
+      grid-row: auto;
+    }
+    .steps:not(.steps--compact) .step__title {
+      padding-top: 0.5rem;
+    }
+    .steps:not(.steps--compact) .step:not(:last-child)::before {
+      left: 3.25rem;
+      right: -1.25rem;
+      top: calc(1.25rem - 1px);
+      bottom: auto;
+      width: auto;
+      height: 2px;
+    }
+  }
+</style>

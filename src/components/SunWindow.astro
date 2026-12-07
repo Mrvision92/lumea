@@ -1,0 +1,451 @@
+---
+/**
+ * Signature de la page d'accueil : une fenêtre en arche et le soleil de la marque
+ * qui tourne autour d'elle. Déplacer le soleil (glisser, clavier ou boutons)
+ * fait passer l'ambiance de l'aube au crépuscule.
+ */
+import { Picture } from 'astro:assets';
+import { productImage } from '../data/images';
+
+const moments = [
+  {
+    key: 'aube',
+    label: 'Aube',
+    name: 'Aube bleutée',
+    angle: 166,
+    src: productImage('m02/ia-02-aube-bleutee.png'),
+    alt: 'Chambre éclairée par une fenêtre virtuelle aux teintes d’aube bleutée',
+    position: '58% 50%',
+    product: { label: 'Fenêtre intégrée au mur', href: '/fenetres-lumineuses/fenetre-integree-au-mur/' },
+  },
+  {
+    key: 'jour',
+    label: 'Jour',
+    name: 'Jour clair',
+    angle: 90,
+    src: productImage('m01/ia-01-jour-clair.png'),
+    alt: 'Salon lumineux avec une fenêtre virtuelle murale au ciel bleu',
+    position: '50% 50%',
+    product: { label: 'Fenêtre virtuelle murale', href: '/fenetres-lumineuses/fenetre-virtuelle-murale/' },
+  },
+  {
+    key: 'crepuscule',
+    label: 'Crépuscule',
+    name: 'Crépuscule',
+    angle: 14,
+    src: productImage('m01/ia-02-crepuscule.png'),
+    alt: 'Chambre baignée par la lumière chaude d’une fenêtre virtuelle au crépuscule',
+    position: '62% 50%',
+    product: { label: 'Fenêtre virtuelle murale', href: '/fenetres-lumineuses/fenetre-virtuelle-murale/' },
+  },
+];
+const initial = 1;
+
+// Rayons du soleil : droits et ondulés en alternance, comme le symbole Luméa
+const rays: string[] = [];
+const count = 16;
+for (let i = 0; i < count; i++) {
+  const a = (i / count) * Math.PI * 2;
+  const r0 = 41;
+  const r1 = 57;
+  const ca = Math.cos(a);
+  const sa = Math.sin(a);
+  if (i % 2 === 0) {
+    rays.push(`M${(r0 * ca).toFixed(2)} ${(r0 * sa).toFixed(2)}L${(r1 * ca).toFixed(2)} ${(r1 * sa).toFixed(2)}`);
+  } else {
+    const pts: string[] = [];
+    for (let s = 0; s <= 12; s++) {
+      const t = s / 12;
+      const r = r0 + (r1 - r0) * t;
+      const off = Math.sin(t * Math.PI * 2) * 2.6;
+      const x = r * ca - off * sa;
+      const y = r * sa + off * ca;
+      pts.push(`${s === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`);
+    }
+    rays.push(pts.join(''));
+  }
+}
+---
+
+<div class="sunwin" data-sunwin data-initial={initial}>
+  <div class="sunwin__stage" data-stage>
+    <svg class="sunwin__orbit" aria-hidden="true" data-orbit><path d="" data-orbit-path></path></svg>
+
+    <div
+      class="sunwin__sun"
+      data-sun
+      role="slider"
+      tabindex="0"
+      aria-label="Moment de la journée"
+      aria-valuemin="0"
+      aria-valuemax={moments.length - 1}
+      aria-valuenow={initial}
+      aria-valuetext={moments[initial].name}
+    >
+      <svg viewBox="-60 -60 120 120" aria-hidden="true">
+        <g class="sunwin__rays">
+          {rays.map((d) => <path d={d} />)}
+        </g>
+        <circle r="34" class="sunwin__disc"></circle>
+      </svg>
+    </div>
+
+    <div class="sunwin__frame frame frame--arch">
+      {
+        moments.map((m, i) => (
+          <div class="sunwin__layer" data-layer style={`opacity:${i === initial ? 1 : 0}`} aria-hidden={i === initial ? undefined : 'true'}>
+            <Picture
+              src={m.src}
+              alt={m.alt}
+              widths={[480, 760, 1100]}
+              sizes="(min-width: 1100px) 34vw, (min-width: 700px) 60vw, 88vw"
+              formats={['avif', 'webp']}
+              quality={80}
+              loading={i === initial ? 'eager' : 'lazy'}
+              fetchpriority={i === initial ? 'high' : 'auto'}
+              style={`object-position:${m.position}`}
+            />
+          </div>
+        ))
+      }
+      <span class="media-tag">Illustration IA</span>
+    </div>
+  </div>
+
+  <div class="sunwin__controls" role="group" aria-label="Choisir une ambiance">
+    {
+      moments.map((m, i) => (
+        <button type="button" class="sunwin__btn" data-moment={i} aria-pressed={i === initial ? 'true' : 'false'}>
+          {m.label}
+        </button>
+      ))
+    }
+  </div>
+  <p class="sunwin__caption small" data-caption aria-live="polite">
+    {
+      moments.map((m, i) => (
+        <span data-caption-item hidden={i !== initial}>
+          {m.name} · <a href={m.product.href}>{m.product.label}</a>
+        </span>
+      ))
+    }
+  </p>
+
+  <script type="application/json" data-moments set:html={JSON.stringify(moments.map((m) => ({ angle: m.angle, name: m.name })))} />
+</div>
+
+<style>
+  .sunwin {
+    --sun: clamp(118px, 25%, 190px);
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    justify-items: center;
+  }
+  .sunwin__stage {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    padding: 22% 0 0;
+    touch-action: pan-y;
+  }
+  .sunwin__frame {
+    position: relative;
+    z-index: 2;
+    width: 74%;
+    margin-inline: auto;
+    aspect-ratio: 5 / 6.2;
+    border-width: 4px;
+    box-shadow: 0 30px 60px -30px rgb(13 94 175 / 0.35);
+  }
+  .sunwin__layer {
+    position: absolute;
+    inset: 0;
+    will-change: opacity;
+  }
+  .sunwin__layer :global(picture),
+  .sunwin__layer :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sunwin__orbit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .sunwin__orbit path {
+    fill: none;
+    stroke: var(--bleu-40);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 9;
+    stroke-linecap: round;
+  }
+  .sunwin__sun {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    width: var(--sun);
+    aspect-ratio: 1;
+    /* Position par défaut (sans JavaScript) : au-dessus de l'arche */
+    transform: translate(calc(var(--sx, 280px) - 50%), calc(var(--sy, 40px) - 50%));
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: none;
+    outline-offset: 6px;
+  }
+  .sunwin__sun:active {
+    cursor: grabbing;
+  }
+  .sunwin__sun svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .sunwin__disc {
+    fill: var(--jaune);
+  }
+  .sunwin__rays {
+    fill: none;
+    stroke: var(--bleu);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform-origin: 0 0;
+    animation: sunwin-spin 80s linear infinite;
+  }
+  @keyframes sunwin-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  .sunwin__sun:focus-visible {
+    outline: 3px solid var(--bleu);
+  }
+
+  .sunwin__controls {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    border: 1.5px solid var(--bleu-20);
+    background: var(--blanc);
+    gap: 2px;
+  }
+  .sunwin__btn {
+    min-height: 40px;
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition:
+      background-color 0.25s var(--ease),
+      color 0.25s var(--ease);
+  }
+  .sunwin__btn:hover {
+    background: var(--bleu-05);
+  }
+  .sunwin__btn[aria-pressed='true'] {
+    background: var(--bleu);
+    color: var(--blanc);
+  }
+  .sunwin__caption {
+    min-height: 1.5em;
+    text-align: center;
+  }
+  .sunwin__caption a {
+    font-weight: 700;
+    text-underline-offset: 0.2em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sunwin__rays {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  type Moment = { angle: number; name: string };
+
+  document.querySelectorAll<HTMLElement>('[data-sunwin]').forEach((root) => {
+    const moments: Moment[] = JSON.parse(root.querySelector('[data-moments]')!.textContent!);
+    const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+    const frame = root.querySelector<HTMLElement>('.sunwin__frame')!;
+    const sun = root.querySelector<HTMLElement>('[data-sun]')!;
+    const orbitPath = root.querySelector<SVGPathElement>('[data-orbit-path]')!;
+    const layers = [...root.querySelectorAll<HTMLElement>('[data-layer]')];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-moment]')];
+    const captions = [...root.querySelectorAll<HTMLElement>('[data-caption-item]')];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const angles = moments.map((m) => m.angle);
+    const min = Math.min(...angles);
+    const max = Math.max(...angles);
+    let index = Number(root.dataset.initial ?? 1);
+    let theta = angles[index];
+    let geo = { cx: 0, cy: 0, r: 0 };
+    let raf = 0;
+    let userTookOver = false;
+
+    function measure() {
+      const s = stage.getBoundingClientRect();
+      const f = frame.getBoundingClientRect();
+      const half = f.width / 2;
+      geo = {
+        cx: f.left - s.left + half,
+        cy: f.top - s.top + half,
+        r: half + sun.offsetWidth * 0.2,
+      };
+      const p = (deg: number) => {
+        const a = (deg * Math.PI) / 180;
+        return `${(geo.cx + geo.r * Math.cos(a)).toFixed(1)} ${(geo.cy - geo.r * Math.sin(a)).toFixed(1)}`;
+      };
+      orbitPath.setAttribute('d', `M${p(max + 6)} A${geo.r} ${geo.r} 0 0 1 ${p(min - 6)}`);
+      render();
+    }
+
+    function render() {
+      const a = (theta * Math.PI) / 180;
+      sun.style.setProperty('--sx', `${geo.cx + geo.r * Math.cos(a)}px`);
+      sun.style.setProperty('--sy', `${geo.cy - geo.r * Math.sin(a)}px`);
+      // Fondu continu : le calque du dessous reste opaque, celui du dessus apparaît
+      for (let i = 0; i < layers.length; i++) {
+        let o = 0;
+        if (i === 0) o = theta >= angles[1] ? 1 : 0;
+        else {
+          const from = angles[i - 1];
+          const to = angles[i];
+          o = Math.min(1, Math.max(0, (from - theta) / (from - to)));
+          if (i < layers.length - 1 && theta < angles[i + 1]) o = 1;
+        }
+        layers[i].style.opacity = String(o);
+      }
+    }
+
+    function nearest(t: number) {
+      let best = 0;
+      angles.forEach((a, i) => {
+        if (Math.abs(a - t) < Math.abs(angles[best] - t)) best = i;
+      });
+      return best;
+    }
+
+    function setIndex(i: number) {
+      index = i;
+      sun.setAttribute('aria-valuenow', String(i));
+      sun.setAttribute('aria-valuetext', moments[i].name);
+      buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+      captions.forEach((c, j) => (c.hidden = j !== i));
+      layers.forEach((l, j) => (j === i ? l.removeAttribute('aria-hidden') : l.setAttribute('aria-hidden', 'true')));
+    }
+
+    function animateTo(target: number, duration = 1600) {
+      cancelAnimationFrame(raf);
+      if (reduce) {
+        theta = target;
+        render();
+        return;
+      }
+      const start = theta;
+      const t0 = performance.now();
+      const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / duration);
+        theta = start + (target - start) * ease(k);
+        render();
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+
+    function goTo(i: number, duration?: number) {
+      setIndex(i);
+      animateTo(angles[i], duration);
+    }
+
+    // Glisser le soleil
+    let dragging = false;
+    function angleFromPointer(e: PointerEvent) {
+      const s = stage.getBoundingClientRect();
+      const x = e.clientX - s.left - geo.cx;
+      const y = geo.cy - (e.clientY - s.top);
+      let deg = (Math.atan2(y, x) * 180) / Math.PI;
+      if (deg < -90) deg += 360;
+      return Math.min(max, Math.max(min, deg));
+    }
+    sun.addEventListener('pointerdown', (e) => {
+      userTookOver = true;
+      dragging = true;
+      cancelAnimationFrame(raf);
+      sun.setPointerCapture(e.pointerId);
+    });
+    sun.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      theta = angleFromPointer(e);
+      render();
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      goTo(nearest(theta), 600);
+    };
+    sun.addEventListener('pointerup', endDrag);
+    sun.addEventListener('pointercancel', endDrag);
+
+    sun.addEventListener('keydown', (e) => {
+      const keys: Record<string, number> = {
+        ArrowLeft: -1,
+        ArrowDown: -1,
+        ArrowRight: 1,
+        ArrowUp: 1,
+      };
+      let next = index;
+      if (e.key in keys) next = Math.min(moments.length - 1, Math.max(0, index + keys[e.key]));
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = moments.length - 1;
+      else return;
+      e.preventDefault();
+      userTookOver = true;
+      goTo(next, 900);
+    });
+
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        userTookOver = true;
+        goTo(Number(b.dataset.moment));
+      }),
+    );
+
+    // Lecture automatique douce : aube → jour → crépuscule → jour…
+    let dir = 1;
+    let timer = 0;
+    let visible = false;
+    function tick() {
+      if (userTookOver || !visible || document.hidden) return;
+      if (index === moments.length - 1) dir = -1;
+      if (index === 0) dir = 1;
+      goTo(index + dir, 2200);
+    }
+    if (!reduce) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+      }).observe(stage);
+      timer = window.setInterval(tick, 5200);
+      root.addEventListener('mouseenter', () => clearInterval(timer), { once: false });
+      root.addEventListener('mouseleave', () => {
+        clearInterval(timer);
+        if (!userTookOver) timer = window.setInterval(tick, 5200);
+      });
+    }
+
+    new ResizeObserver(measure).observe(stage);
+    measure();
+  });
+</script>

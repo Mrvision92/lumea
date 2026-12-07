@@ -1,0 +1,38 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { site } from '../data/site';
+---
+
+<Legal
+  title="Cookies | Luméa"
+  heading="Cookies"
+  description="Le site Luméa ne dépose aucun cookie de mesure d’audience, de publicité ou de réseau social. Explications."
+>
+  <h2>Aucun cookie de suivi</h2>
+  <p>
+    Ce site ne dépose aucun cookie de mesure d’audience, de publicité ou de réseau social, et n’intègre aucun contenu
+    tiers susceptible d’en déposer (vidéo, carte, bouton de partage). Les polices de caractères sont servies depuis notre
+    propre site. C’est pourquoi aucun bandeau ne vous demande votre consentement.
+  </p>
+
+  <h2>Traceurs strictement nécessaires</h2>
+  <p>
+    Le cas échéant, seuls des traceurs indispensables au fonctionnement du site ou à sa sécurité, par exemple pour
+    protéger le formulaire contre les envois automatisés, peuvent être utilisés. La réglementation les dispense de
+    consentement.
+  </p>
+
+  <h2>Si cela change</h2>
+  <p>
+    Si {site.name} ajoute un jour un outil de mesure d’audience ou tout autre traceur soumis à consentement, cette page
+    sera mise à jour et votre accord vous sera demandé avant tout dépôt.
+  </p>
+
+  <h2>Gérer les cookies dans votre navigateur</h2>
+  <p>
+    Vous pouvez à tout moment consulter et supprimer les cookies depuis les réglages de votre navigateur, rubrique
+    « Confidentialité » ou « Données de navigation ».
+  </p>
+
+  <p>Pour en savoir plus sur vos données : <a href="/confidentialite/">politique de confidentialité</a>.</p>
+</Legal>

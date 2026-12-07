@@ -1,0 +1,51 @@
+---
+/** En-tête des pages intérieures : fil d’Ariane, titre surligné, introduction, visuel facultatif. */
+import Breadcrumbs from './Breadcrumbs.astro';
+import Media from './Media.astro';
+import type { Visual } from '../data/images';
+import { hl } from '../lib/text';
+
+interface Props {
+  crumbs: { label: string; href?: string }[];
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  visual?: Visual;
+}
+const { crumbs, eyebrow, title, lead, visual } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<section class="page-hero">
+  <div class="container">
+    <Breadcrumbs items={crumbs} />
+    <div class:list={['page-hero__grid', (visual || hasAside) && 'page-hero__grid--media']}>
+      <div class="page-hero__text">
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h1 set:html={hl(title)} />
+        {lead && <p class="lead">{lead}</p>}
+        <slot />
+      </div>
+      {hasAside && <div class="page-hero__aside"><slot name="aside" /></div>}
+      {
+        visual && (
+          <div class="page-hero__media">
+            <Media visual={visual} shape="arch" ratio="4 / 4.6" eager sizes="(min-width: 1000px) 40vw, 90vw" />
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-hero__media {
+    width: min(100%, 520px);
+    justify-self: center;
+  }
+  @media (max-width: 999px) {
+    .page-hero__media {
+      width: min(100%, 420px);
+    }
+  }
+</style>

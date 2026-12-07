@@ -1,0 +1,261 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import PriceTable from '../components/PriceTable.astro';
+import FaqList from '../components/FaqList.astro';
+import { commitments } from '../data/content';
+import { faqGroups } from '../data/faq';
+import { ctas } from '../data/site';
+import { visual } from '../data/images';
+
+const heroVisual = visual('m04/principale.jpg', 'Panneau de ciel carré posé dans le faux plafond d’un bureau');
+const poseFaq = faqGroups.find((g) => g.title === 'La pose')!.items;
+
+const prepare = [
+  { title: 'Les dimensions', text: 'La largeur et la hauteur approximatives du mur ou du plafond concerné.' },
+  { title: 'L’alimentation', text: 'L’emplacement de la prise ou de l’arrivée électrique la plus proche.' },
+  { title: 'Les créneaux', text: 'Les horaires où la pièce est libre : avant l’ouverture, un jour de fermeture.' },
+  { title: 'Une photo', text: 'Prise de face, en lumière du jour : elle nous permet de vous envoyer une simulation.' },
+];
+
+const technical = [
+  {
+    title: 'Fenêtres murales',
+    text: 'Pose légère et démontable, sans toucher à la façade. Nous fournissons un descriptif à transmettre à votre bailleur ou à votre syndic si besoin.',
+  },
+  {
+    title: 'Panneaux de plafond',
+    text: 'Compatibilité du faux plafond, ouverture, charge et accès maintenance vérifiés avant la pose.',
+  },
+  {
+    title: 'Intégrations sur étude',
+    text: 'Fenêtre affleurante, ciel vidéo, système optique : profondeur, ventilation, plénum et structure étudiés avec le fabricant avant toute offre.',
+  },
+  {
+    title: 'Électricité et sécurité',
+    text: 'Raccordement par un électricien qualifié. Fiches techniques transmises, y compris le classement de réaction au feu pour les établissements recevant du public.',
+  },
+  {
+    title: 'À Monaco',
+    text: 'Nous effectuons les déclarations nécessaires auprès de l’administration monégasque et les intégrons au planning.',
+  },
+  {
+    title: 'Après la pose',
+    text: 'Prise en main en cinq minutes, point à 30 jours, garantie précisée dans le devis et maintenance par un interlocuteur local.',
+  },
+];
+---
+
+<Base
+  title="Installation et prix des fenêtres virtuelles | Luméa"
+  description="Démonstration, simulation, devis ferme au prix posé, pose par un électricien qualifié sans fermer votre établissement : comment se passe un projet Luméa."
+  image={heroVisual.src}
+>
+  <PageHero
+    crumbs={[{ label: 'Installation et prix' }]}
+    eyebrow="Installation et prix"
+    title="Une matinée de pose, *zéro* fermeture"
+    lead="Vous ne recevez pas un carton à faire installer. Nous venons voir votre pièce, nous vous montrons le rendu, puis nous posons, raccordons et réglons. Le prix du devis est ferme."
+    visual={heroVisual}
+  >
+    <div class="btn-row">
+      <a class="btn" href={ctas.primary.href}>{ctas.primary.label} <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href="#prix">Voir les prix</a>
+    </div>
+  </PageHero>
+
+  <section class="section section--tint" aria-labelledby="etapes-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack">
+          <p class="eyebrow">Les étapes</p>
+          <h2 id="etapes-title">De la démonstration à la <span class="hl hl-anim">lumière</span></h2>
+        </div>
+        <p>Un seul interlocuteur vous suit du premier rendez-vous à la maintenance.</p>
+      </div>
+      <ProcessSteps />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="prep-title">
+    <div class="container prep">
+      <div class="stack">
+        <p class="eyebrow">Avant la démonstration</p>
+        <h2 id="prep-title">Ce qui nous aide à bien vous <span class="hl hl-anim">conseiller</span></h2>
+        <p>Rien d’obligatoire : notez simplement ce que vous avez sous la main.</p>
+      </div>
+      <ul role="list" class="prep__list">
+        {
+          prepare.map((it, i) => (
+            <li data-reveal style={`--d:${i}`}>
+              <span class="pill-num" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3>{it.title}</h3>
+                <p>{it.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="tech-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Bon à savoir</p>
+        <h2 id="tech-title">Ce que nous vérifions <span class="hl hl-anim">pour vous</span></h2>
+      </div>
+      <ul role="list" class="tech">
+        {
+          technical.map((t, i) => (
+            <li data-reveal style={`--d:${i % 3}`}>
+              <h3>{t.title}</h3>
+              <p>{t.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="prix" aria-labelledby="prix-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack">
+          <p class="eyebrow">Prix</p>
+          <h2 id="prix-title">Des prix affichés, posés, hors <span class="hl hl-anim">taxes</span></h2>
+        </div>
+        <p>Prix indicatifs réservés aux professionnels. Le devis, ferme, comprend le matériel, la pose, le raccordement, les réglages et la mise en service.</p>
+      </div>
+      <PriceTable />
+    </div>
+  </section>
+
+  <section class="section section--blue on-blue" aria-labelledby="garantie-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Garantie Rendu</p>
+        <h2 id="garantie-title">Nos engagements, écrits dans le devis</h2>
+      </div>
+      <ul role="list" class="commit">
+        {
+          commitments.map((c, i) => (
+            <li data-reveal style={`--d:${i}`}>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="ifaq-title">
+    <div class="container ifaq">
+      <div class="stack">
+        <p class="eyebrow">Questions</p>
+        <h2 id="ifaq-title">Tout sur la <span class="hl hl-anim">pose</span></h2>
+        <a class="link" href="/faq/">Toutes les questions <span aria-hidden="true">→</span></a>
+      </div>
+      <FaqList items={poseFaq} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .prep {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .prep__list {
+    display: grid;
+    gap: 1rem;
+  }
+  .prep__list li {
+    display: flex;
+    gap: 1.1rem;
+    align-items: flex-start;
+    padding: 1.35rem 1.5rem;
+    border-radius: var(--radius);
+    border: var(--stroke) solid var(--bleu);
+  }
+  .prep__list h3 {
+    margin-bottom: 0.3rem;
+  }
+  @media (min-width: 760px) {
+    .prep__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .prep {
+      grid-template-columns: 0.75fr 1.25fr;
+      gap: 4rem;
+      align-items: start;
+    }
+  }
+
+  .tech {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .tech li {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: 1.6rem;
+    border-radius: var(--radius);
+    background: var(--blanc);
+    border: 1.5px solid var(--bleu-20);
+    border-top: 6px solid var(--bleu);
+  }
+  @media (min-width: 760px) {
+    .tech {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .tech {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .commit {
+    display: grid;
+    gap: 1rem;
+  }
+  .commit li {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    border: 1.5px solid rgb(255 255 255 / 0.4);
+    border-radius: var(--radius);
+  }
+  .commit h3 {
+    font-size: 1.1875rem;
+  }
+  @media (min-width: 760px) {
+    .commit {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .commit {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  .ifaq {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 1000px) {
+    .ifaq {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 5rem;
+      align-items: start;
+    }
+  }
+</style>

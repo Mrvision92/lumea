@@ -1,0 +1,321 @@
+---
+import { site } from '../data/site';
+interface Props {
+  id?: string;
+  defaultPlace?: string;
+}
+const { id = 'formulaire', defaultPlace } = Astro.props;
+const endpoint = site.form.endpoint;
+
+const requests = [
+  { value: 'demonstration', label: 'Une démonstration dans mon local', submit: 'Réserver ma démonstration' },
+  { value: 'simulation', label: 'Une simulation sur photo', submit: 'Recevoir ma simulation' },
+  { value: 'partenaire', label: 'Un partenariat (architecte, décorateur)', submit: 'Envoyer ma demande' },
+];
+const places = ['Café / restaurant', 'Hôtel / spa', 'Santé', 'Bureaux', 'Architecte ou décorateur', 'Autre'];
+const placeDefaults: Record<string, string> = {
+  'cafes-restaurants': 'Café / restaurant',
+  'hotels-spas': 'Hôtel / spa',
+  sante: 'Santé',
+  bureaux: 'Bureaux',
+};
+const checkedPlace = defaultPlace ? placeDefaults[defaultPlace] : undefined;
+const cities = ['Nice', 'Cannes', 'Monaco', 'Autre commune des Alpes-Maritimes'];
+const rooms = ['1', '2 à 3', 'Plus de 3'];
+const delays = ['Dès que possible', 'Dans les 3 mois', 'Avant la saison', 'Je me renseigne'];
+---
+
+<form
+  class="cform"
+  id={id}
+  name="demande"
+  method="POST"
+  action={endpoint || '/merci/'}
+  enctype="multipart/form-data"
+  data-netlify={endpoint ? undefined : 'true'}
+  netlify-honeypot={endpoint ? undefined : 'bot-field'}
+  data-endpoint={endpoint}
+  data-cform
+  novalidate
+>
+  <input type="hidden" name="form-name" value="demande" />
+  <p class="cform__hp" aria-hidden="true">
+    <label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+  </p>
+
+  <fieldset class="chips field" data-required="request">
+    <legend>Vous souhaitez</legend>
+    {
+      requests.map((r, i) => (
+        <label class="chip">
+          <input type="radio" name="demande" value={r.value} checked={i === 0} data-submit-label={r.submit} />
+          <span>{r.label}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+
+  <fieldset class="chips field" data-required="lieu" aria-describedby={`${id}-lieu-err`}>
+    <legend>Type de lieu <span aria-hidden="true">*</span></legend>
+    {
+      places.map((p) => (
+        <label class="chip">
+          <input type="radio" name="lieu" value={p} required checked={p === checkedPlace} />
+          <span>{p}</span>
+        </label>
+      ))
+    }
+    <p class="error-msg" id={`${id}-lieu-err`} hidden>Choisissez le type de lieu.</p>
+  </fieldset>
+
+  <fieldset class="chips field" data-required="ville" aria-describedby={`${id}-ville-err`}>
+    <legend>Ville <span aria-hidden="true">*</span></legend>
+    {
+      cities.map((c) => (
+        <label class="chip">
+          <input type="radio" name="ville" value={c} required />
+          <span>{c}</span>
+        </label>
+      ))
+    }
+    <p class="error-msg" id={`${id}-ville-err`} hidden>Choisissez une ville.</p>
+  </fieldset>
+
+  <div class="cform__grid">
+    <div class="field">
+      <label for={`${id}-piece`}>Pièce concernée</label>
+      <input class="input" id={`${id}-piece`} name="piece" type="text" placeholder="Ex. : salle du bas, cabine de soin, bureau intérieur" />
+    </div>
+    <div class="field">
+      <label for={`${id}-pieces`}>Nombre de pièces</label>
+      <select class="select" id={`${id}-pieces`} name="nombre_pieces">
+        {rooms.map((r) => <option value={r}>{r}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for={`${id}-delai`}>Délai souhaité</label>
+      <select class="select" id={`${id}-delai`} name="delai">
+        {delays.map((d) => <option value={d}>{d}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for={`${id}-photo`}>Photo de la pièce <span class="hint">(facultatif)</span></label>
+      <input class="input cform__file" id={`${id}-photo`} name="photo" type="file" accept="image/*" aria-describedby={`${id}-photo-hint ${id}-photo-err`} />
+      <p class="hint" id={`${id}-photo-hint`}>Elle nous permet de vous envoyer une simulation sous 48 heures. 8 Mo maximum.</p>
+      <p class="error-msg" id={`${id}-photo-err`} hidden>La photo dépasse 8 Mo : choisissez une image plus légère.</p>
+    </div>
+  </div>
+
+  <div class="cform__grid">
+    <div class="field">
+      <label for={`${id}-nom`}>Nom et prénom <span aria-hidden="true">*</span></label>
+      <input class="input" id={`${id}-nom`} name="nom" type="text" autocomplete="name" required aria-describedby={`${id}-nom-err`} />
+      <p class="error-msg" id={`${id}-nom-err`} hidden>Indiquez votre nom.</p>
+    </div>
+    <div class="field">
+      <label for={`${id}-etab`}>Établissement</label>
+      <input class="input" id={`${id}-etab`} name="etablissement" type="text" autocomplete="organization" />
+    </div>
+    <div class="field">
+      <label for={`${id}-tel`}>Téléphone <span aria-hidden="true">*</span></label>
+      <input class="input" id={`${id}-tel`} name="telephone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby={`${id}-tel-err`} />
+      <p class="error-msg" id={`${id}-tel-err`} hidden>Indiquez un numéro de téléphone valide.</p>
+    </div>
+    <div class="field">
+      <label for={`${id}-email`}>E-mail <span aria-hidden="true">*</span></label>
+      <input class="input" id={`${id}-email`} name="email" type="email" autocomplete="email" required aria-describedby={`${id}-email-err`} />
+      <p class="error-msg" id={`${id}-email-err`} hidden>Indiquez une adresse e-mail valide, par exemple nom@domaine.fr.</p>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for={`${id}-message`}>Votre projet en quelques mots</label>
+    <textarea class="textarea" id={`${id}-message`} name="message" rows="4"></textarea>
+  </div>
+
+  <div class="field cform__consent">
+    <label class="cform__check">
+      <input type="checkbox" name="consentement" value="oui" required aria-describedby={`${id}-consent-err`} />
+      <span>
+        J’accepte que Luméa utilise ces informations pour répondre à ma demande. <span aria-hidden="true">*</span>
+      </span>
+    </label>
+    <p class="error-msg" id={`${id}-consent-err`} hidden>Cochez cette case pour que nous puissions vous répondre.</p>
+  </div>
+
+  <div class="cform__submit">
+    <button class="btn" type="submit" data-submit>
+      <span data-submit-text>Réserver ma démonstration</span> <span class="arrow" aria-hidden="true">→</span>
+    </button>
+    <p class="small">Gratuit et sans engagement. Nous intervenons pour les professionnels de Nice, Cannes et Monaco.</p>
+  </div>
+  <p class="error-msg cform__global" role="alert" data-global-error hidden></p>
+
+  <p class="small cform__rgpd">
+    Les champs marqués d’un astérisque sont obligatoires. Vos données servent uniquement à traiter votre demande et à vous
+    recontacter ; elles sont conservées 3 ans au plus après notre dernier échange et ne sont jamais revendues. Vous pouvez y
+    accéder, les rectifier ou les faire supprimer à tout moment. En savoir plus : <a href="/confidentialite/">politique de confidentialité</a>.
+  </p>
+</form>
+
+<style>
+  .cform {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .cform__hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cform__grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 720px) {
+    .cform__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .cform__file {
+    padding: 0.6rem;
+    cursor: pointer;
+  }
+  .cform__file::file-selector-button {
+    margin-right: 0.9rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--bleu);
+    background: var(--bleu-05);
+    color: var(--bleu);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cform__check {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    font-weight: 500 !important;
+    cursor: pointer;
+  }
+  .cform__check input {
+    width: 22px;
+    height: 22px;
+    margin: 0.1rem 0 0;
+    accent-color: var(--bleu);
+    flex: none;
+  }
+  .cform__submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+  .cform__submit .btn {
+    min-width: 260px;
+  }
+  .cform__submit .btn[aria-busy='true'] {
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  .cform__rgpd {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--bleu-20);
+  }
+  .cform__rgpd a {
+    text-underline-offset: 0.2em;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-cform]').forEach((form) => {
+    const submitText = form.querySelector<HTMLElement>('[data-submit-text]')!;
+    const submitBtn = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const globalErr = form.querySelector<HTMLElement>('[data-global-error]')!;
+    const endpoint = form.dataset.endpoint;
+
+    // Préremplissage depuis l'adresse (?demande=simulation)
+    const wanted = new URLSearchParams(location.search).get('demande');
+    if (wanted) {
+      const r = form.querySelector<HTMLInputElement>(`input[name="demande"][value="${CSS.escape(wanted)}"]`);
+      if (r) r.checked = true;
+      if (wanted === 'partenaire') {
+        const p = form.querySelector<HTMLInputElement>('input[name="lieu"][value="Architecte ou décorateur"]');
+        if (p) p.checked = true;
+      }
+    }
+    const syncLabel = () => {
+      const r = form.querySelector<HTMLInputElement>('input[name="demande"]:checked');
+      submitText.textContent = r?.dataset.submitLabel ?? 'Envoyer ma demande';
+    };
+    form.querySelectorAll('input[name="demande"]').forEach((r) => r.addEventListener('change', syncLabel));
+    syncLabel();
+
+    const show = (el: Element | null, on: boolean) => {
+      if (el) (el as HTMLElement).hidden = !on;
+    };
+
+    function validate() {
+      const invalid: HTMLElement[] = [];
+      const check = (input: HTMLInputElement | null, ok: boolean, errId: string, target?: HTMLElement) => {
+        const err = document.getElementById(errId);
+        show(err, !ok);
+        const t = target ?? input;
+        if (t) t.setAttribute('aria-invalid', String(!ok));
+        if (!ok && t) invalid.push(t);
+      };
+      const id = form.id;
+      for (const group of ['lieu', 'ville']) {
+        const fs = form.querySelector<HTMLElement>(`[data-required="${group}"]`)!;
+        const ok = !!form.querySelector(`input[name="${group}"]:checked`);
+        show(document.getElementById(`${id}-${group}-err`), !ok);
+        if (!ok) invalid.push(fs.querySelector('input')!);
+      }
+      const nom = form.querySelector<HTMLInputElement>('[name="nom"]')!;
+      check(nom, nom.value.trim().length > 1, `${id}-nom-err`);
+      const tel = form.querySelector<HTMLInputElement>('[name="telephone"]')!;
+      check(tel, tel.value.replace(/[^\d+]/g, '').length >= 8, `${id}-tel-err`);
+      const email = form.querySelector<HTMLInputElement>('[name="email"]')!;
+      check(email, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim()), `${id}-email-err`);
+      const photo = form.querySelector<HTMLInputElement>('[name="photo"]')!;
+      const file = photo.files?.[0];
+      check(photo, !file || file.size <= 8 * 1024 * 1024, `${id}-photo-err`);
+      const consent = form.querySelector<HTMLInputElement>('[name="consentement"]')!;
+      check(consent, consent.checked, `${id}-consent-err`);
+      return invalid;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      const invalid = validate();
+      if (invalid.length) {
+        e.preventDefault();
+        invalid[0].focus();
+        return;
+      }
+      const local = __PREVIEW__ || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+      const thanks = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/merci/`;
+      if (!endpoint && !local) return; // Envoi classique (Netlify Forms)
+
+      e.preventDefault();
+      if (local && !endpoint) {
+        // Aperçu local : aucun envoi réel
+        location.href = thanks;
+        return;
+      }
+      submitBtn.setAttribute('aria-busy', 'true');
+      globalErr.hidden = true;
+      try {
+        const res = await fetch(endpoint!, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        location.href = thanks;
+      } catch {
+        globalErr.textContent =
+          'L’envoi n’a pas abouti. Vérifiez votre connexion puis réessayez, ou appelez-nous directement.';
+        globalErr.hidden = false;
+        submitBtn.removeAttribute('aria-busy');
+      }
+    });
+  });
+</script>

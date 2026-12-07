@@ -1,0 +1,190 @@
+---
+import { Picture } from 'astro:assets';
+import { productUrl, type Product } from '../data/products';
+import { formatPrice } from '../data/site';
+
+interface Props {
+  product: Product;
+  headingLevel?: 'h2' | 'h3';
+  sizes?: string;
+}
+const { product: p, headingLevel = 'h3', sizes = '(min-width: 1100px) 25vw, (min-width: 700px) 45vw, 85vw' } = Astro.props;
+const H = headingLevel;
+const img = p.images[0];
+---
+
+<article class="pcard">
+  <div class="pcard__media">
+    <Picture
+      src={img.src}
+      alt={img.alt}
+      widths={[400, 640, 900]}
+      sizes={sizes}
+      formats={['avif', 'webp']}
+      quality={76}
+      loading="lazy"
+    />
+    {p.images[1] && (
+      <Picture
+        pictureAttributes={{ class: 'pcard__alt' }}
+        src={p.images[1].src}
+        alt=""
+        widths={[400, 640, 900]}
+        sizes={sizes}
+        formats={['avif', 'webp']}
+        quality={76}
+        loading="lazy"
+      />
+    )}
+    <span class="pcard__code">{p.code}</span>
+    <span class="media-tag">{img.kind === 'ia' ? 'Illustration IA' : 'Illustration d’ambiance'}</span>
+  </div>
+  <div class="pcard__body">
+    <p class="pcard__type">{p.type}</p>
+    <H class="pcard__name">
+      <a href={productUrl(p)} class="pcard__link">{p.name}</a>
+    </H>
+    <p class="pcard__tagline">{p.tagline}</p>
+    <div class="pcard__foot">
+      <p class="pcard__price">
+        {
+          p.priceFrom ? (
+            <>
+              <span class="small">à partir de</span> <strong>{formatPrice(p.priceFrom)}</strong> <span class="small">HT posé</span>
+            </>
+          ) : (
+            <strong>{p.priceLabel}</strong>
+          )
+        }
+      </p>
+      <span class="pcard__go" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .pcard {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100%;
+    border: var(--stroke) solid var(--bleu);
+    border-radius: var(--radius);
+    background: var(--blanc);
+    overflow: hidden;
+    transition:
+      transform 0.5s var(--ease),
+      box-shadow 0.5s var(--ease);
+  }
+  .pcard:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 40px -28px rgb(13 94 175 / 0.45);
+  }
+  .pcard__media {
+    position: relative;
+    aspect-ratio: 4 / 3.3;
+    overflow: hidden;
+    background: var(--bleu-10);
+    border-bottom: var(--stroke) solid var(--bleu);
+  }
+  .pcard__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+      transform 0.9s var(--ease),
+      opacity 0.6s var(--ease);
+  }
+  .pcard__media :global(.pcard__alt) {
+    position: absolute;
+    inset: 0;
+  }
+  .pcard__media :global(.pcard__alt img) {
+    opacity: 0;
+  }
+  .pcard:hover .pcard__media :global(img) {
+    transform: scale(1.035);
+  }
+  .pcard:hover .pcard__media :global(.pcard__alt img) {
+    opacity: 1;
+  }
+  .pcard__code {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    padding: 0.25em 0.65em;
+    border-radius: 999px;
+    background: var(--jaune);
+    color: var(--bleu);
+    font-family: var(--titre);
+    font-weight: 700;
+    font-size: 0.8125rem;
+  }
+  .pcard__body {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0.4rem;
+    padding: 1.25rem 1.35rem 1.35rem;
+  }
+  .pcard__type {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .pcard__name {
+    font-size: 1.3125rem;
+    line-height: 1.15;
+  }
+  .pcard__link {
+    text-decoration: none;
+  }
+  .pcard__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+  .pcard__link:focus-visible {
+    outline: none;
+  }
+  .pcard:has(.pcard__link:focus-visible) {
+    outline: 3px solid var(--bleu);
+    outline-offset: 4px;
+  }
+  .pcard__tagline {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .pcard__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--bleu-20);
+  }
+  .pcard__price strong {
+    font-family: var(--titre);
+    font-size: 1.125rem;
+  }
+  .pcard__go {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1.5px solid var(--bleu);
+    flex: none;
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+  .pcard:hover .pcard__go {
+    background: var(--bleu);
+    color: var(--blanc);
+  }
+</style>

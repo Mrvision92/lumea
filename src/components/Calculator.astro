@@ -1,0 +1,162 @@
+---
+/** Calculateur prudent de rentabilité (exemple indicatif, aucun résultat garanti). */
+interface Props {
+  variant: 'cafe' | 'hotel';
+}
+const { variant } = Astro.props;
+
+const fields =
+  variant === 'cafe'
+    ? [
+        { name: 'clients', label: 'Clients supplémentaires par jour', value: 1, min: 0, max: 50, step: 1, unit: '' },
+        { name: 'ticket', label: 'Ticket moyen', value: 8, min: 1, max: 200, step: 1, unit: '€' },
+        { name: 'jours', label: 'Jours d’ouverture par an', value: 300, min: 1, max: 365, step: 1, unit: 'jours' },
+        { name: 'invest', label: 'Investissement posé', value: 1400, min: 0, max: 100000, step: 50, unit: '€ HT' },
+      ]
+    : [
+        { name: 'chambres', label: 'Chambres équipées', value: 4, min: 1, max: 200, step: 1, unit: '' },
+        { name: 'decote', label: 'Décote actuelle par nuit', value: 20, min: 0, max: 500, step: 1, unit: '€' },
+        { name: 'reduction', label: 'Part de la décote récupérée', value: 50, min: 0, max: 100, step: 5, unit: '%' },
+        { name: 'occupation', label: 'Taux d’occupation', value: 70, min: 0, max: 100, step: 1, unit: '%' },
+        { name: 'invest', label: 'Investissement posé par chambre', value: 1800, min: 0, max: 100000, step: 50, unit: '€ HT' },
+      ];
+---
+
+<div class="calc" data-calc={variant}>
+  <form class="calc__inputs" aria-label="Paramètres du calcul" onsubmit="return false">
+    {
+      fields.map((f) => (
+        <div class="field">
+          <label for={`calc-${variant}-${f.name}`}>{f.label}</label>
+          <div class="calc__input">
+            <input
+              class="input"
+              id={`calc-${variant}-${f.name}`}
+              name={f.name}
+              type="number"
+              inputmode="decimal"
+              value={f.value}
+              min={f.min}
+              max={f.max}
+              step={f.step}
+            />
+            {f.unit && <span class="calc__unit">{f.unit}</span>}
+          </div>
+        </div>
+      ))
+    }
+  </form>
+  <div class="calc__result on-blue" aria-live="polite">
+    <p class="small">Chiffre d’affaires additionnel estimé</p>
+    <p class="calc__big" data-out="ca">—</p>
+    <p class="small">par an</p>
+    <hr />
+    <p class="small">Investissement couvert en</p>
+    <p class="calc__mid" data-out="payback">—</p>
+    <p class="calc__note small">Exemple indicatif : vos chiffres dépendent de votre lieu. Aucun résultat de fréquentation ou de chiffre d’affaires n’est garanti.</p>
+  </div>
+</div>
+
+<style>
+  .calc {
+    display: grid;
+    gap: 1.5rem;
+    border: var(--stroke) solid var(--bleu);
+    border-radius: var(--radius);
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2.25rem);
+    background: var(--blanc);
+  }
+  .calc__inputs {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .calc__input {
+    position: relative;
+  }
+  .calc__input .input {
+    padding-right: 4.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .calc__unit {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    translate: 0 -50%;
+    font-size: 0.875rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .calc__result {
+    background: var(--bleu);
+    color: var(--blanc);
+    border-radius: var(--radius-sm);
+    padding: 1.75rem;
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+  }
+  .calc__big {
+    font-family: var(--titre);
+    font-weight: 700;
+    font-size: clamp(2.25rem, 1.8rem + 2vw, 3.25rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .calc__mid {
+    font-family: var(--titre);
+    font-weight: 700;
+    font-size: 1.625rem;
+  }
+  .calc__result hr {
+    border: 0;
+    border-top: 1px solid rgb(255 255 255 / 0.35);
+    margin: 1.1rem 0;
+  }
+  .calc__note {
+    margin-top: 1rem;
+    opacity: 0.9;
+  }
+  @media (min-width: 820px) {
+    .calc {
+      grid-template-columns: 1.1fr 1fr;
+      gap: 2.5rem;
+    }
+    .calc__inputs {
+      grid-template-columns: 1fr 1fr;
+      align-content: start;
+    }
+  }
+</style>
+
+<script>
+  const euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+  document.querySelectorAll<HTMLElement>('[data-calc]').forEach((root) => {
+    const variant = root.dataset.calc;
+    const get = (n: string) => Math.max(0, Number((root.querySelector<HTMLInputElement>(`[name="${n}"]`)?.value ?? '0').replace(',', '.')) || 0);
+    const ca = root.querySelector<HTMLElement>('[data-out="ca"]')!;
+    const pay = root.querySelector<HTMLElement>('[data-out="payback"]')!;
+    const fmtDelay = (days: number, perYearDays: number) => {
+      if (!isFinite(days) || days <= 0) return '—';
+      const months = (days / perYearDays) * 12;
+      if (variant === 'cafe') return `${Math.ceil(days)} jours d’ouverture, soit environ ${Math.max(1, Math.round(months))} mois`;
+      return months < 1 ? 'moins d’un mois' : `environ ${Math.round(months)} mois`;
+    };
+    const run = () => {
+      if (variant === 'cafe') {
+        const perDay = get('clients') * get('ticket');
+        const year = perDay * get('jours');
+        ca.textContent = euro.format(year);
+        pay.textContent = perDay > 0 ? fmtDelay(get('invest') / perDay, Math.max(1, get('jours'))) : '—';
+      } else {
+        const perNight = get('decote') * (get('reduction') / 100) * (get('occupation') / 100);
+        const year = get('chambres') * perNight * 365;
+        ca.textContent = euro.format(year);
+        const invest = get('invest') * get('chambres');
+        pay.textContent = year > 0 ? fmtDelay((invest / year) * 365, 365) : '—';
+      }
+    };
+    root.addEventListener('input', run);
+    run();
+  });
+</script>

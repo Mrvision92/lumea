@@ -1,0 +1,183 @@
+---
+import logo from '../assets/brand/lumea-logo.svg';
+import Value from './Value.astro';
+import { site } from '../data/site';
+import { categories, productsIn, productUrl } from '../data/products';
+import { usages, usageUrl } from '../data/usages';
+
+const year = new Date().getFullYear();
+const { contact, legal } = site;
+---
+
+<footer class="footer">
+  <div class="container footer__top">
+    <div class="footer__brand">
+      <a href="/" aria-label="Luméa, retour à l’accueil"><img src={logo.src} width="160" height="54" alt="Luméa" /></a>
+      <p class="footer__tagline h3">{site.tagline}</p>
+      <p class="small">{site.baseline} pour les professionnels de Nice, Cannes et Monaco.</p>
+    </div>
+
+    <nav class="footer__cols" aria-label="Plan du site">
+      <div>
+        <p class="footer__head">{categories.fenetres.name}</p>
+        <ul role="list">
+          {productsIn('fenetres').map((p) => <li><a href={productUrl(p)}>{p.name}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="footer__head">{categories.plafonds.name}</p>
+        <ul role="list">
+          {productsIn('plafonds').map((p) => <li><a href={productUrl(p)}>{p.name}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="footer__head">Applications</p>
+        <ul role="list">
+          {usages.map((u) => <li><a href={usageUrl(u)}>{u.name}</a></li>)}
+        </ul>
+        <p class="footer__head footer__head--gap">Luméa</p>
+        <ul role="list">
+          <li><a href="/installation/">Installation et prix</a></li>
+          <li><a href="/faq/">Questions fréquentes</a></li>
+          <li><a href="/contact/?demande=partenaire">Architectes et décorateurs</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__contact">
+        <p class="footer__head">Nous joindre</p>
+        <ul role="list">
+          <li>
+            {
+              contact.phoneHref ? (
+                <a class="footer__phone" href={`tel:${contact.phoneHref}`}>{contact.phone}</a>
+              ) : (
+                <span class="footer__phone"><Value v={contact.phone} /></span>
+              )
+            }
+          </li>
+          <li><Value v={contact.hours} /></li>
+          <li>
+            {
+              contact.email.includes('@') ? (
+                <a href={`mailto:${contact.email}`}>{contact.email}</a>
+              ) : (
+                <Value v={contact.email} />
+              )
+            }
+          </li>
+          <li>Interventions à Nice, Cannes et Monaco</li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+
+  <div class="container footer__bottom">
+    <p class="small footer__disclaimer">
+      Nos solutions créent une ambiance et un confort visuel ; elles ne constituent pas un dispositif médical et ne
+      revendiquent aucun effet thérapeutique. Les caractéristiques de lumière indiquées proviennent des données des
+      fabricants. Prix indicatifs exprimés hors taxes, posés, réservés aux professionnels ; seul le devis fait foi. Les
+      visuels sont des illustrations d’ambiance, certaines générées par intelligence artificielle : ils ne représentent pas
+      des installations réalisées.
+    </p>
+    <div class="footer__legal">
+      <p class="small">© {year} <Value v={legal.companyName} /> — <Value v={legal.registration} /></p>
+      <ul role="list" class="small">
+        <li><a href="/mentions-legales/">Mentions légales</a></li>
+        <li><a href="/confidentialite/">Confidentialité</a></li>
+        <li><a href="/cookies/">Cookies</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: var(--stroke) solid var(--bleu);
+    padding-top: clamp(3.5rem, 2.5rem + 3vw, 5.5rem);
+    background: var(--blanc);
+  }
+  .footer__top {
+    display: grid;
+    gap: 3rem;
+  }
+  .footer__brand {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    max-width: 340px;
+  }
+  .footer__brand img {
+    width: 150px;
+    height: auto;
+  }
+  .footer__tagline {
+    margin-top: 0.5rem;
+  }
+  .footer__cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+  }
+  .footer__head {
+    font-weight: 700;
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.9rem;
+  }
+  .footer__head--gap {
+    margin-top: 2rem;
+  }
+  .footer ul {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .footer a {
+    text-decoration: none;
+  }
+  .footer__cols a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--jaune);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+  .footer__phone {
+    font-family: var(--titre);
+    font-weight: 700;
+    font-size: 1.25rem;
+  }
+  .footer__bottom {
+    margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
+    padding-block: 2rem 2.5rem;
+    border-top: 1px solid var(--bleu-20);
+    display: grid;
+    gap: 1.5rem;
+  }
+  .footer__disclaimer {
+    max-width: 110ch;
+  }
+  .footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .footer__legal ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+  .footer__legal a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (min-width: 1000px) {
+    .footer__top {
+      grid-template-columns: 300px 1fr;
+      gap: 4rem;
+    }
+    .footer__cols {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

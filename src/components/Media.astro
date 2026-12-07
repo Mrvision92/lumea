@@ -1,0 +1,48 @@
+---
+import { Picture } from 'astro:assets';
+import type { Visual } from '../data/images';
+
+interface Props {
+  visual: Visual;
+  sizes?: string;
+  shape?: 'arch' | 'rounded' | 'bare';
+  ratio?: string;
+  position?: string;
+  eager?: boolean;
+  tag?: boolean;
+  class?: string;
+}
+
+const {
+  visual,
+  sizes = '(min-width: 1100px) 50vw, 100vw',
+  shape = 'rounded',
+  ratio,
+  position = 'center',
+  eager = false,
+  tag = true,
+  class: className = '',
+} = Astro.props;
+
+const max = visual.src.width;
+const widths = [640, 1024, 1440].filter((w) => w < max - 200).concat(max);
+const tagText = visual.kind === 'ia' ? 'Illustration IA' : 'Illustration d’ambiance';
+---
+
+<figure
+  class:list={['frame', shape === 'arch' && 'frame--arch', shape === 'bare' && 'frame--bare', className]}
+  style={ratio ? `aspect-ratio:${ratio}` : undefined}
+>
+  <Picture
+    src={visual.src}
+    alt={visual.alt}
+    widths={widths}
+    sizes={sizes}
+    formats={['avif', 'webp']}
+    quality={78}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+    style={`object-position:${position}`}
+  />
+  {tag && <figcaption class="media-tag">{tagText}</figcaption>}
+</figure>

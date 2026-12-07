@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { categories } from '../data/products';
+---
+
+<Base
+  title="Page introuvable | Luméa"
+  description="Cette page n’existe pas ou a été déplacée."
+  noindex
+  cta={false}
+>
+  <section class="nf">
+    <div class="container--narrow nf__inner">
+      <p class="eyebrow">Erreur 404</p>
+      <h1>Cette page n’a pas de <span class="hl hl-anim">fenêtre</span>.</h1>
+      <p class="lead">Elle n’existe pas ou a été déplacée. Voici par où reprendre :</p>
+      <div class="btn-row">
+        <a class="btn" href="/">Retour à l’accueil</a>
+        <a class="btn btn--ghost" href={categories.fenetres.path}>{categories.fenetres.name}</a>
+        <a class="btn btn--ghost" href={categories.plafonds.path}>{categories.plafonds.name}</a>
+        <a class="btn btn--ghost" href="/contact/">Contact</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-block: clamp(4rem, 3rem + 6vw, 9rem);
+  }
+  .nf__inner {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+  .nf__inner h1 {
+    max-width: 16ch;
+  }
+</style>

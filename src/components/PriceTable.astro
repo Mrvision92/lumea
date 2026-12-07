@@ -1,0 +1,103 @@
+---
+import { priceRows, included } from '../data/content';
+---
+
+<div class="prices">
+  <ul role="list" class="prices__list">
+    {
+      priceRows.map((r) => (
+        <li class="prices__row">
+          <div>
+            <h3 class="prices__name">{r.href ? <a href={r.href}>{r.name}</a> : r.name}</h3>
+            <p class="small">{r.text}</p>
+          </div>
+          <p class="prices__price">{r.price}</p>
+        </li>
+      ))
+    }
+  </ul>
+  <aside class="prices__included" aria-labelledby="included-title">
+    <p id="included-title" class="h3">Ce que comprend le prix posé</p>
+    <ul role="list">
+      {included.map((it) => <li>{it}</li>)}
+    </ul>
+    <p class="small">
+      Prix indicatifs hors taxes, réservés aux professionnels. Le devis, ferme, fixe le prix définitif après la
+      démonstration ou l’étude.
+    </p>
+  </aside>
+</div>
+
+<style>
+  .prices {
+    display: grid;
+    gap: 2rem;
+  }
+  .prices__list {
+    border-top: var(--stroke) solid var(--bleu);
+  }
+  .prices__row {
+    display: grid;
+    gap: 0.5rem 2rem;
+    padding: 1.35rem 0;
+    border-bottom: 1px solid var(--bleu-20);
+  }
+  .prices__name {
+    font-size: 1.1875rem;
+    margin-bottom: 0.25rem;
+  }
+  .prices__name a {
+    text-decoration: none;
+  }
+  .prices__name a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--jaune);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .prices__price {
+    font-family: var(--titre);
+    font-weight: 700;
+    font-size: 1.125rem;
+    white-space: nowrap;
+  }
+  .prices__included {
+    align-self: start;
+    display: grid;
+    gap: 1rem;
+    padding: 2rem;
+    border-radius: var(--radius);
+    background: var(--bleu);
+    color: var(--blanc);
+  }
+  .prices__included ul {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .prices__included li {
+    display: flex;
+    gap: 0.7rem;
+    align-items: baseline;
+  }
+  .prices__included li::before {
+    content: '';
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--jaune);
+    translate: 0 -0.05em;
+  }
+  @media (min-width: 720px) {
+    .prices__row {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+  }
+  @media (min-width: 1000px) {
+    .prices {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: 3.5rem;
+    }
+  }
+</style>

@@ -1,0 +1,291 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import ProcessSteps from '../../components/ProcessSteps.astro';
+import Calculator from '../../components/Calculator.astro';
+import FaqList from '../../components/FaqList.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import UsageCards from '../../components/UsageCards.astro';
+import { usages, usageUrl, type Usage } from '../../data/usages';
+import { byCode } from '../../data/products';
+import { ctas } from '../../data/site';
+
+export function getStaticPaths() {
+  return usages.map((u) => ({ params: { slug: u.key }, props: { usage: u } }));
+}
+
+const { usage: u } = Astro.props as { usage: Usage };
+const recommended = u.products.map(byCode);
+const formId = `form-${u.key}`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: new URL('/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 2, name: 'Applications', item: new URL('/applications/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 3, name: u.name, item: new URL(usageUrl(u), Astro.site).toString() },
+    ],
+  },
+];
+---
+
+<Base title={u.seoTitle} description={u.meta} image={u.image.src} jsonLd={jsonLd} cta={false}>
+  <PageHero
+    crumbs={[{ label: 'Applications', href: '/applications/' }, { label: u.name }]}
+    eyebrow={u.eyebrow}
+    title={u.h1}
+    lead={u.subtitle}
+    visual={u.image}
+  >
+    <div class="btn-row">
+      <a class="btn" href={`#${formId}`}>{u.cta} <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href={ctas.simulation.href}>{ctas.simulation.label}</a>
+    </div>
+  </PageHero>
+
+  <!-- Le problème -->
+  <section class="section section--blue on-blue" aria-labelledby="pb-title">
+    <div class="container pb">
+      <h2 id="pb-title" class="pb__title" data-reveal>{u.problemTitle}</h2>
+      <div class="pb__text" data-reveal style="--d:1">
+        {u.problem.map((t) => <p class="lead">{t}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- L'offre -->
+  <section class="section" aria-labelledby="offer-title">
+    <div class="container offer">
+      <div class="stack">
+        <p class="eyebrow">Notre proposition</p>
+        <h2 id="offer-title">{u.offerTitle}</h2>
+        <p class="lead">{u.offer}</p>
+      </div>
+      <div class="offer__side">
+        <ul role="list" class="offer__args">
+          {
+            u.arguments.map((a, i) => (
+              <li data-reveal style={`--d:${i}`}>
+                <span class="pill-num" aria-hidden="true">{i + 1}</span>
+                <span>{a}</span>
+              </li>
+            ))
+          }
+        </ul>
+        {
+          u.advice && (
+            <div class="callout">
+              <p>
+                <strong>Le conseil honnête</strong>
+              </p>
+              <p>{u.advice}</p>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Modèles conseillés -->
+  <section class="section section--tint" aria-labelledby="reco-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack">
+          <p class="eyebrow">Modèles conseillés</p>
+          <h2 id="reco-title">Ce qui fonctionne le mieux chez <span class="hl hl-anim">vous</span></h2>
+        </div>
+        <p>Une sélection de départ : la démonstration dans votre pièce permet d’arrêter le bon format et le bon visuel.</p>
+      </div>
+      <ul role="list" class="reco">
+        {
+          recommended.map((p, i) => (
+            <li data-reveal style={`--d:${i % 4}`}>
+              <ProductCard product={p} sizes="(min-width: 1100px) 25vw, (min-width: 700px) 45vw, 90vw" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Calculateur -->
+  {
+    u.calculator && (
+      <section class="section" aria-labelledby="calc-title">
+        <div class="container">
+          <div class="section-head section-head--split">
+            <div class="stack">
+              <p class="eyebrow">Faites le calcul</p>
+              <h2 id="calc-title">
+                {u.calculator === 'cafe' ? (
+                  <>
+                    Combien de clients pour <span class="hl hl-anim">rentabiliser</span> ?
+                  </>
+                ) : (
+                  <>
+                    Et si vos chambres sur cour se vendaient <span class="hl hl-anim">mieux</span> ?
+                  </>
+                )}
+              </h2>
+            </div>
+            <p>
+              Modifiez les valeurs avec vos propres chiffres. Le résultat est un ordre de grandeur pour vous aider à décider,
+              pas une promesse.
+            </p>
+          </div>
+          <Calculator variant={u.calculator} />
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Méthode -->
+  <section class:list={['section', u.calculator && 'section--tint']} aria-labelledby="steps-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack">
+          <p class="eyebrow">Comment ça se passe</p>
+          <h2 id="steps-title">Cinq étapes, sans fermer votre <span class="hl hl-anim">établissement</span></h2>
+        </div>
+        <p>De la démonstration à la mise en service, un seul interlocuteur vous suit.</p>
+      </div>
+      <ProcessSteps />
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class:list={['section', !u.calculator && 'section--tint']} aria-labelledby="ufaq-title">
+    <div class="container ufaq">
+      <div class="stack">
+        <p class="eyebrow">Questions</p>
+        <h2 id="ufaq-title">Ce qu’on nous demande le plus <span class="hl hl-anim">souvent</span></h2>
+        <a class="link" href="/faq/">Toutes les questions <span aria-hidden="true">→</span></a>
+      </div>
+      <FaqList items={u.faq} openFirst />
+    </div>
+  </section>
+
+  <!-- Formulaire -->
+  <section class="section ucontact" aria-labelledby="ucontact-title">
+    <div class="container ucontact__grid">
+      <div class="ucontact__aside stack">
+        <p class="eyebrow">Démonstration gratuite</p>
+        <h2 id="ucontact-title">{u.cta}</h2>
+        <p>
+          Trente minutes dans votre local, gratuitement et sans engagement. Ou envoyez-nous une photo de votre pièce : nous
+          vous renvoyons une simulation sous 48 heures.
+        </p>
+        <p class="small">Nous vous rappelons sous 24 heures ouvrées.</p>
+      </div>
+      <div class="ucontact__form">
+        <ContactForm id={formId} defaultPlace={u.key} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="others-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Autres lieux</p>
+        <h2 id="others-title">Les autres <span class="hl hl-anim">lieux</span></h2>
+      </div>
+      <UsageCards exclude={u.key} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pb {
+    display: grid;
+    gap: 2rem;
+  }
+  .pb__title {
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+    max-width: 16ch;
+  }
+  .pb__text {
+    display: grid;
+    gap: 1.25rem;
+    align-content: center;
+  }
+  .pb__text .lead {
+    max-width: 48ch;
+  }
+  @media (min-width: 1000px) {
+    .pb {
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+    }
+  }
+
+  .offer {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .offer__side {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .offer__args {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .offer__args li {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius-sm);
+    border: var(--stroke) solid var(--bleu);
+    font-weight: 600;
+  }
+  @media (min-width: 1000px) {
+    .offer {
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+  }
+
+  .reco {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 1.5rem;
+  }
+
+  .ufaq {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 1000px) {
+    .ufaq {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 5rem;
+      align-items: start;
+    }
+  }
+
+  .ucontact__grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .ucontact__form {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    border: var(--stroke) solid var(--bleu);
+    border-radius: var(--radius);
+  }
+  @media (min-width: 1100px) {
+    .ucontact__grid {
+      grid-template-columns: 0.7fr 1.3fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .ucontact__aside {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+</style>

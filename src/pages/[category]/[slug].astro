@@ -1,0 +1,633 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Media from '../../components/Media.astro';
+import ProductRail from '../../components/ProductRail.astro';
+import FaqList from '../../components/FaqList.astro';
+import { categories, products, productsIn, productUrl, shortSpecs, type Product } from '../../data/products';
+import { usages, usageUrl } from '../../data/usages';
+import { included } from '../../data/content';
+import { ctas, formatPrice } from '../../data/site';
+import { productFaq } from '../../data/faq';
+
+export function getStaticPaths() {
+  return products.map((p) => ({
+    params: { category: categories[p.category].path.replaceAll('/', ''), slug: p.slug },
+    props: { product: p },
+  }));
+}
+
+const { product: p } = Astro.props as { product: Product };
+const cat = categories[p.category];
+const related = productsIn(p.category).filter((x) => x.code !== p.code);
+const forUsages = usages.filter((u) => p.usages.includes(u.key));
+const priceText = p.priceFrom ? formatPrice(p.priceFrom) : p.priceLabel;
+
+const specs = [
+  { label: 'Type', value: p.type },
+  { label: 'Format', value: p.dimensions },
+  { label: 'Installation', value: p.installation },
+  { label: 'Repère de format', value: shortSpecs[p.code]?.format },
+  { label: 'Statut', value: p.status.label },
+  {
+    label: 'Prix',
+    value: p.priceFrom
+      ? `À partir de ${formatPrice(p.priceFrom)} HT, posé et mis en service. Prix ferme au devis.`
+      : `${p.priceLabel} : prix ferme remis après la démonstration ou l’étude.`,
+  },
+].filter((s) => s.value);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: new URL('/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 2, name: cat.name, item: new URL(cat.path, Astro.site).toString() },
+      { '@type': 'ListItem', position: 3, name: p.name, item: new URL(productUrl(p), Astro.site).toString() },
+    ],
+  },
+];
+---
+
+<Base title={p.seoTitle} description={p.metaDescription} image={p.images[0].src} jsonLd={jsonLd}>
+  <section class="pdp">
+    <div class="container">
+      <Breadcrumbs items={[{ label: cat.name, href: cat.path }, { label: p.name }]} />
+
+      <div class="pdp__grid">
+        <!-- Galerie -->
+        <div class="gallery" data-gallery>
+          <div class="gallery__stage">
+            {
+              p.images.map((img, i) => (
+                <div
+                  class:list={['gallery__slide', i === 0 && 'is-active']}
+                  id={`slide-${p.code}-${i}`}
+                  data-slide
+                  aria-hidden={i === 0 ? undefined : 'true'}
+                  inert={i === 0 ? undefined : true}
+                >
+                  <Media visual={img} shape="bare" eager={i === 0} sizes="(min-width: 1100px) 56vw, 100vw" />
+                </div>
+              ))
+            }
+            <p class="gallery__label" data-gallery-label>{p.images[0].label ?? ''}</p>
+          </div>
+          {
+            p.images.length > 1 && (
+              <div class="gallery__thumbs" role="group" aria-label="Choisir un visuel">
+                {p.images.map((img, i) => (
+                  <button
+                    type="button"
+                    class="gallery__thumb"
+                    aria-pressed={i === 0 ? 'true' : 'false'}
+                    aria-controls={`slide-${p.code}-${i}`}
+                    aria-label={`Visuel ${i + 1} : ${img.label ?? img.alt}`}
+                    data-thumb={i}
+                    data-label={img.label ?? ''}
+                  >
+                    <Picture src={img.src} alt="" widths={[160, 240]} sizes="120px" formats={['avif', 'webp']} quality={70} loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            )
+          }
+        </div>
+
+        <!-- Fiche -->
+        <div class="buy">
+          <div class="buy__meta">
+            <span class="buy__code">{p.code}</span>
+            <span class="badge" data-tone={p.status.tone}>{p.status.label}</span>
+          </div>
+          <h1 class="buy__title">{p.h1}</h1>
+          <p class="lead">{p.tagline}</p>
+
+          <div class="buy__price">
+            {
+              p.priceFrom ? (
+                <>
+                  <p class="small">À partir de</p>
+                  <p class="buy__amount">
+                    {priceText} <span>HT posé</span>
+                  </p>
+                  <p class="small">Matériel, pose, raccordement et mise en service compris.</p>
+                </>
+              ) : (
+                <>
+                  <p class="buy__amount">{priceText}</p>
+                  <p class="small">Prix ferme remis après la démonstration ou l’étude de votre pièce.</p>
+                </>
+              )
+            }
+          </div>
+
+          <ul role="list" class="ticks">
+            {p.highlights.map((h) => <li>{h}</li>)}
+          </ul>
+
+          <div class="buy__ctas" data-buy-ctas>
+            <a class="btn" href={ctas.primary.href}>{ctas.primary.label} <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn--ghost" href={ctas.simulation.href}>{ctas.simulation.label}</a>
+          </div>
+
+          <ul role="list" class="buy__trust">
+            <li>Rendu vu dans votre pièce avant de signer</li>
+            <li>Pose par un électricien qualifié</li>
+            <li>Un interlocuteur à Nice, Cannes et Monaco</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- En bref -->
+  <section class="section section--tint" aria-labelledby="bref-title">
+    <div class="container brief">
+      <div class="stack">
+        <p class="eyebrow">En bref</p>
+        <h2 id="bref-title">Ce que ce modèle apporte à votre <span class="hl hl-anim">pièce</span></h2>
+      </div>
+      <div class="stack">
+        <p class="lead">{p.description}</p>
+        {
+          forUsages.length > 0 && (
+            <div class="brief__usages">
+              <p class="small">
+                <strong>Conseillé pour</strong>
+              </p>
+              <ul role="list" class="brief__chips">
+                {forUsages.map((u) => (
+                  <li>
+                    <a href={usageUrl(u)}>{u.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Caractéristiques -->
+  <section class="section" aria-labelledby="specs-title">
+    <div class="container specs">
+      <div class="stack">
+        <p class="eyebrow">Caractéristiques</p>
+        <h2 id="specs-title">Format, pose et <span class="hl hl-anim">prix</span></h2>
+        <p>Données indicatives issues des fabricants : la référence exacte, les cotes et les performances sont confirmées par écrit dans votre devis.</p>
+      </div>
+      <dl class="specs__list">
+        {
+          specs.map((s) => (
+            <div class="specs__row">
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- Compris dans le prix -->
+  <section class="section section--blue on-blue" aria-labelledby="inclus-title">
+    <div class="container incl">
+      <div class="stack">
+        <p class="eyebrow">Prix posé</p>
+        <h2 id="inclus-title">Tout est compris dans le devis</h2>
+        <p>Vous n’achetez pas un carton à faire installer : vous achetez un résultat posé, réglé et suivi.</p>
+        <a class="btn btn--light" href="/installation/">Comment se passe la pose <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <ol role="list" class="incl__list">
+        {
+          included.map((it, i) => (
+            <li data-reveal style={`--d:${i}`}>
+              <span class="pill-num" aria-hidden="true">{i + 1}</span>
+              <span>{it}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Autres modèles -->
+  <section class="section" aria-labelledby="related-title">
+    <div class="container">
+      <div class="related__head">
+        <div class="stack">
+          <p class="eyebrow">{cat.name}</p>
+          <h2 id="related-title">Comparez avec les autres <span class="hl hl-anim">modèles</span></h2>
+        </div>
+        <a class="link" href={`${cat.path}#comparer`}>Tableau comparatif <span aria-hidden="true">→</span></a>
+      </div>
+      <ProductRail products={related} label={`Autres ${cat.short.toLowerCase()}`} />
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section--tint" aria-labelledby="pfaq-title">
+    <div class="container pfaq">
+      <div class="stack">
+        <p class="eyebrow">Questions</p>
+        <h2 id="pfaq-title">Pose, prix, <span class="hl hl-anim">entretien</span></h2>
+        <a class="link" href="/faq/">Toutes les questions <span aria-hidden="true">→</span></a>
+      </div>
+      <FaqList items={productFaq} />
+    </div>
+  </section>
+
+  <!-- Barre d'achat mobile -->
+  <div class="buybar" data-buybar aria-hidden="true">
+    <div class="buybar__text">
+      <p class="buybar__name">{p.name}</p>
+      <p class="small">{p.priceFrom ? `dès ${priceText} HT posé` : priceText}</p>
+    </div>
+    <a class="btn btn--sm" href={ctas.primary.href} tabindex="-1">Démonstration</a>
+  </div>
+</Base>
+
+<style>
+  .pdp {
+    padding-block: clamp(1.5rem, 1rem + 1.5vw, 2.25rem) clamp(3.5rem, 2.5rem + 3vw, 6rem);
+  }
+  .pdp__grid {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 1.75rem;
+  }
+  @media (min-width: 1000px) {
+    .pdp__grid {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 4rem;
+      align-items: start;
+    }
+    .buy {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+
+  /* Galerie */
+  .gallery {
+    display: grid;
+    gap: 1rem;
+  }
+  .gallery__stage {
+    position: relative;
+    aspect-ratio: 4 / 3.1;
+    border: var(--stroke) solid var(--bleu);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bleu-10);
+    isolation: isolate;
+  }
+  .gallery__slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.7s var(--ease);
+  }
+  .gallery__slide.is-active {
+    opacity: 1;
+    z-index: 1;
+  }
+  .gallery__slide :global(.frame) {
+    height: 100%;
+    border-radius: 0;
+  }
+  .gallery__label {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 3;
+    padding: 0.3em 0.8em;
+    border-radius: 999px;
+    background: var(--bleu);
+    color: var(--blanc);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .gallery__label:empty {
+    display: none;
+  }
+  .gallery__thumbs {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    padding: 4px;
+    margin: -4px;
+    scrollbar-width: none;
+  }
+  .gallery__thumb {
+    flex: none;
+    width: 96px;
+    aspect-ratio: 1;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--bleu-20);
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--bleu-10);
+    transition:
+      border-color 0.2s var(--ease),
+      box-shadow 0.2s var(--ease);
+  }
+  .gallery__thumb :global(picture) {
+    display: block;
+    height: 100%;
+  }
+  .gallery__thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gallery__thumb:hover {
+    border-color: var(--bleu);
+  }
+  .gallery__thumb[aria-pressed='true'] {
+    border-color: var(--bleu);
+    box-shadow: 0 0 0 3px var(--jaune);
+  }
+  @media (min-width: 700px) {
+    .gallery__thumb {
+      width: 112px;
+    }
+  }
+
+  /* Fiche */
+  .buy {
+    display: grid;
+    gap: 1.35rem;
+    align-content: start;
+  }
+  .buy__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .buy__code {
+    padding: 0.3em 0.75em;
+    border-radius: 999px;
+    background: var(--jaune);
+    font-family: var(--titre);
+    font-weight: 700;
+    font-size: 0.8125rem;
+  }
+  .buy__title {
+    font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.625rem);
+    line-height: 1.08;
+  }
+  .buy__price {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1.25rem 1.4rem;
+    border-radius: var(--radius-sm);
+    border: var(--stroke) solid var(--bleu);
+  }
+  .buy__amount {
+    font-family: var(--titre);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .buy__amount span {
+    font-family: var(--texte);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .buy__ctas {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .buy__ctas .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .buy__trust {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--bleu-20);
+    font-size: 0.9375rem;
+  }
+  .buy__trust li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .buy__trust li::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    flex: none;
+    border-radius: 50%;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cpath d='M1 4l3 3 5-6' fill='none' stroke='%230D5EAF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        center / 10px no-repeat,
+      var(--jaune);
+  }
+
+  /* En bref */
+  .brief {
+    display: grid;
+    gap: 2rem;
+  }
+  .brief .lead {
+    max-width: 58ch;
+  }
+  .brief__usages {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .brief__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .brief__chips a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--bleu);
+    background: var(--blanc);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+  .brief__chips a:hover {
+    background: var(--bleu);
+    color: var(--blanc);
+  }
+  @media (min-width: 1000px) {
+    .brief {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 5rem;
+    }
+  }
+
+  /* Caractéristiques */
+  .specs {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .specs__list {
+    margin: 0;
+    border-top: var(--stroke) solid var(--bleu);
+  }
+  .specs__row {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--bleu-20);
+  }
+  .specs__row dt {
+    font-weight: 700;
+  }
+  .specs__row dd {
+    margin: 0;
+  }
+  @media (min-width: 700px) {
+    .specs__row {
+      grid-template-columns: 200px 1fr;
+      gap: 2rem;
+    }
+  }
+  @media (min-width: 1000px) {
+    .specs {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 5rem;
+      align-items: start;
+    }
+  }
+
+  /* Compris */
+  .incl {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .incl .btn {
+    margin-top: 1.5rem;
+  }
+  .incl__list {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .incl__list li {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid rgb(255 255 255 / 0.4);
+    font-weight: 600;
+  }
+  @media (min-width: 1000px) {
+    .incl {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+  }
+
+  /* Autres modèles */
+  .related__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1rem 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .pfaq {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 1000px) {
+    .pfaq {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 5rem;
+      align-items: start;
+    }
+  }
+
+  /* Barre d'achat mobile */
+  .buybar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem var(--gutter) calc(0.75rem + env(safe-area-inset-bottom));
+    background: var(--blanc);
+    border-top: var(--stroke) solid var(--bleu);
+    translate: 0 110%;
+    transition: translate 0.4s var(--ease);
+  }
+  .buybar.is-shown {
+    translate: 0 0;
+  }
+  .buybar__name {
+    font-family: var(--titre);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  @media (min-width: 1000px) {
+    .buybar {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+    const slides = [...g.querySelectorAll<HTMLElement>('[data-slide]')];
+    const thumbs = [...g.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
+    const label = g.querySelector<HTMLElement>('[data-gallery-label]');
+    const show = (i: number) => {
+      slides.forEach((s, j) => {
+        const on = i === j;
+        s.classList.toggle('is-active', on);
+        s.toggleAttribute('inert', !on);
+        if (on) s.removeAttribute('aria-hidden');
+        else s.setAttribute('aria-hidden', 'true');
+      });
+      thumbs.forEach((t, j) => t.setAttribute('aria-pressed', String(i === j)));
+      if (label) label.textContent = thumbs[i]?.dataset.label ?? '';
+    };
+    thumbs.forEach((t, i) => t.addEventListener('click', () => show(i)));
+  });
+
+  // Barre d'achat mobile : visible quand les boutons de la fiche ne sont plus à l'écran
+  const bar = document.querySelector<HTMLElement>('[data-buybar]');
+  const ctas = document.querySelector<HTMLElement>('[data-buy-ctas]');
+  const end = document.querySelector<HTMLElement>('.cta-band');
+  if (bar && ctas) {
+    const link = bar.querySelector('a')!;
+    const sync = () => {
+      const past = ctas.getBoundingClientRect().bottom < 0;
+      const atEnd = end ? end.getBoundingClientRect().top < window.innerHeight : false;
+      const on = past && !atEnd;
+      bar.classList.toggle('is-shown', on);
+      bar.setAttribute('aria-hidden', String(!on));
+      link.tabIndex = on ? 0 : -1;
+    };
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+    sync();
+  }
+</script>

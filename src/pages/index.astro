@@ -1,0 +1,711 @@
+---
+import Base from '../layouts/Base.astro';
+import SunWindow from '../components/SunWindow.astro';
+import Media from '../components/Media.astro';
+import ProductRail from '../components/ProductRail.astro';
+import UsageCards from '../components/UsageCards.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import PriceTable from '../components/PriceTable.astro';
+import CompareTable from '../components/CompareTable.astro';
+import FaqList from '../components/FaqList.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { ctas, site } from '../data/site';
+import { reassurance, mechanism, commitments } from '../data/content';
+import { productsIn, categories } from '../data/products';
+import { homeFaq } from '../data/faq';
+import { visual } from '../data/images';
+
+const mechanismVisual = visual('m05/principale.jpg', 'Panneau de ciel encastré au plafond donnant une impression de puits de lumière');
+const videoVisual = visual('m09/ia-02-crepuscule-changeant.png', 'Chambre sous un plafond vidéo aux couleurs changeantes du crépuscule');
+const fakeVisual = visual('m03/ia-02-matin-clair.png', 'Grande fenêtre panoramique lumineuse au ciel du matin');
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: site.name,
+    description: 'Fenêtres virtuelles LED, plafonds ciel et ambiances vidéo posés clé en main pour les professionnels.',
+    url: Astro.site?.toString(),
+    logo: new URL('/lumea-logo.svg', Astro.site).toString(),
+    areaServed: site.cities.map((c) => ({ '@type': 'City', name: c })),
+    priceRange: 'À partir de 750 € HT',
+  },
+];
+---
+
+<Base
+  title="Fenêtres virtuelles et plafonds ciel à Nice, Cannes, Monaco | Luméa"
+  description="Fenêtres virtuelles LED, plafonds ciel et ambiances vidéo posés clé en main pour les professionnels de Nice, Cannes et Monaco, dès 750 € HT."
+  jsonLd={jsonLd}
+  cta={false}
+>
+  <!-- 1. Promesse -->
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <p class="eyebrow">Fenêtres virtuelles et plafonds ciel · {site.zone}</p>
+        <h1>Une nouvelle <span class="hl hl-anim">fenêtre</span> sur la lumière.</h1>
+        <p class="lead">
+          Votre pièce sans fenêtre ne manque pas de lumière. Elle manque d’ouverture. Nous la créons : fenêtres virtuelles,
+          plafonds ciel et ambiances vidéo, posés clé en main pour les professionnels.
+        </p>
+        <div class="btn-row">
+          <a class="btn" href={ctas.primary.href}>{ctas.primary.label} <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost" href={ctas.simulation.href}>{ctas.simulation.label}</a>
+        </div>
+        <p class="hero__note small">Vous voyez le rendu dans votre pièce avant de signer. Nous gérons tout le reste.</p>
+      </div>
+      <div class="hero__visual">
+        <SunWindow />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Arguments chiffrés -->
+  <section class="proof" aria-label="Nos engagements en bref">
+    <ul role="list" class="container proof__list">
+      {
+        reassurance.map((r, i) => (
+          <li class="proof__item" data-reveal style={`--d:${i}`}>
+            <p class="proof__value">{r.value}</p>
+            <p class="proof__label">{r.label}</p>
+            <p class="small">{r.detail}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- 3. Le problème -->
+  <section class="section problem">
+    <div class="container problem__grid">
+      <h2 class="problem__title" data-reveal>Sur la Côte d’Azur, la lumière fait partie de ce que vous <span class="hl hl-anim">vendez</span>.</h2>
+      <div class="problem__body" data-reveal style="--d:1">
+        <p class="lead">Dehors, il y a la mer, le ciel, et cette lumière qu’on vient chercher ici.</p>
+        <ul role="list" class="scenes">
+          <li>La salle du bas.</li>
+          <li>La cabine du sous-sol.</li>
+          <li>Les chambres sur cour.</li>
+          <li>Le bureau intérieur.</li>
+        </ul>
+        <p>
+          Des pièces payées au prix du mètre carré azuréen, que vos clients, vos patients ou vos équipes choisissent en
+          dernier. « Il reste de la place en bas. » Vous connaissez cette phrase. Vos clients aussi.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. La fausse solution -->
+  <section class="section section--blue false on-blue">
+    <div class="container false__grid">
+      <div class="false__text" data-reveal>
+        <h2>Ajouter des spots ne crée pas une fenêtre.</h2>
+        <p class="lead">
+          Plus de lumière, des murs plus clairs, un miroir, des plantes, parfois un écran : la pièce est plus éclairée, mais
+          elle reste fermée. La lumière est plate, uniforme.
+        </p>
+        <p>
+          Ce qui manque à une pièce aveugle n’est pas de la puissance lumineuse. C’est une ouverture : un horizon, un ciel,
+          une lumière qui change avec la journée.
+        </p>
+      </div>
+      <div class="false__media" data-reveal style="--d:1">
+        <Media visual={fakeVisual} sizes="(min-width: 1000px) 55vw, 100vw" ratio="16 / 9" class="false__frame" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Le mécanisme -->
+  <section class="section mech">
+    <div class="container mech__grid">
+      <div class="mech__media">
+        <Media visual={mechanismVisual} shape="arch" ratio="4 / 5.4" sizes="(min-width: 1000px) 38vw, 90vw" />
+      </div>
+      <div>
+        <div class="section-head">
+          <p class="eyebrow">Comment ça marche</p>
+          <h2>Ce qui donne l’impression d’une vraie <span class="hl hl-anim">ouverture</span></h2>
+        </div>
+        <ol role="list" class="mech__list">
+          {
+            mechanism.map((m, i) => (
+              <li data-reveal style={`--d:${i % 2}`}>
+                <h3>{m.title}</h3>
+                <p>{m.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Votre lieu -->
+  <section class="section section--tint" id="lieux">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack">
+          <p class="eyebrow">Applications</p>
+          <h2>Choisissez votre <span class="hl hl-anim">lieu</span></h2>
+        </div>
+        <p>Chaque lieu a sa pièce oubliée. Nous adaptons la solution, le visuel et le calendrier de pose à votre activité.</p>
+      </div>
+      <UsageCards />
+    </div>
+  </section>
+
+  <!-- 7. La gamme -->
+  <section class="section range" id="modeles">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack">
+          <p class="eyebrow">La gamme</p>
+          <h2>Douze façons d’ouvrir une <span class="hl hl-anim">pièce</span></h2>
+        </div>
+        <p>
+          Nous ne fabriquons pas : nous choisissons pour chaque projet la technologie qui convient à votre pièce et à votre
+          budget, puis nous la posons.
+        </p>
+      </div>
+
+      <div class="range__block">
+        <div class="range__head">
+          <h3 class="h3">{categories.fenetres.name}</h3>
+          <a class="link" href={categories.fenetres.path}>Comparer les fenêtres <span aria-hidden="true">→</span></a>
+        </div>
+        <ProductRail products={productsIn('fenetres')} label="Fenêtres lumineuses" />
+      </div>
+      <div class="range__block">
+        <div class="range__head">
+          <h3 class="h3">{categories.plafonds.name}</h3>
+          <a class="link" href={categories.plafonds.path}>Comparer les plafonds <span aria-hidden="true">→</span></a>
+        </div>
+        <ProductRail products={productsIn('plafonds')} label="Plafonds lumineux" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Ambiances vidéo -->
+  <section class="section section--tint video">
+    <div class="container video__grid">
+      <div class="video__media" data-reveal>
+        <Media visual={videoVisual} ratio="4 / 3" sizes="(min-width: 1000px) 50vw, 100vw" class="video__frame" />
+      </div>
+      <div class="video__text" data-reveal style="--d:1">
+        <p class="eyebrow">Ambiances vidéo</p>
+        <h2>Pour les lieux qui vendent une <span class="hl hl-anim">atmosphère</span></h2>
+        <p class="lead">Un café ne vend pas seulement un café. Il vend un moment où l’on a envie de rester.</p>
+        <p>
+          Nos fenêtres vidéo diffusent des boucles lentes au style cocooning : pluie douce sur une vitre en novembre, fin
+          d’après-midi dorée en été, lumières tamisées pour les fêtes.
+        </p>
+        <ul role="list" class="ticks">
+          <li>Des boucles silencieuses, qui ne concurrencent pas votre musique</li>
+          <li>Une ambiance qui peut changer avec l’heure et la saison</li>
+          <li>Une option aux couleurs de votre marque</li>
+        </ul>
+        <a class="link" href="/plafonds-lumineux/fenetre-video-ciel-plafond/">Découvrir le ciel vidéo <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Processus -->
+  <section class="section" id="methode">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack">
+          <p class="eyebrow">Comment ça se passe</p>
+          <h2>Cinq étapes, un seul <span class="hl hl-anim">interlocuteur</span></h2>
+        </div>
+        <p>De la démonstration à la mise en service, la même personne vous suit. Sans fermer votre établissement.</p>
+      </div>
+      <ProcessSteps />
+      <div class="btn-row center-row">
+        <a class="btn" href={ctas.primary.href}>{ctas.primary.label} <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href="/installation/">Tout savoir sur la pose</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Pourquoi nous + promesse honnête -->
+  <section class="section section--tint">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Pourquoi Luméa</p>
+        <h2>Vous achetez un résultat posé, pas un produit à <span class="hl hl-anim">installer</span></h2>
+        <p>
+          Acheter directement à un fabricant, c’est recevoir un carton, trouver un électricien, et espérer que le rendu
+          ressemble aux photos du catalogue.
+        </p>
+      </div>
+      <CompareTable />
+      <div class="honest" data-reveal>
+        <h3 class="h2">Une ambiance, pas un soin.</h3>
+        <div class="stack">
+          <p>
+            Nous créons une ouverture lumineuse, une ambiance et un confort visuel. C’est déjà beaucoup : c’est ce qui fait
+            qu’une pièce est choisie ou évitée.
+          </p>
+          <p>
+            Nous ne présentons aucun panneau décoratif comme un dispositif médical et nous ne promettons aucun effet
+            thérapeutique. Quand nous parlons de lumière circadienne, nous nous appuyons uniquement sur les données des
+            fabricants, que nous vous transmettons.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Prix -->
+  <section class="section" id="prix">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack">
+          <p class="eyebrow">Prix</p>
+          <h2>Des prix affichés, posés, hors <span class="hl hl-anim">taxes</span></h2>
+        </div>
+        <p>Le devis est ferme. Il comprend le matériel, la pose, le raccordement, les réglages et la mise en service.</p>
+      </div>
+      <PriceTable />
+    </div>
+  </section>
+
+  <!-- 12. Engagements -->
+  <section class="section section--blue on-blue commit">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Garantie Rendu</p>
+        <h2>Nos engagements</h2>
+      </div>
+      <ul role="list" class="commit__list">
+        {
+          commitments.map((c, i) => (
+            <li data-reveal style={`--d:${i}`}>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="small commit__note">Conditions détaillées dans chaque devis.</p>
+    </div>
+  </section>
+
+  <!-- 13. Architectes -->
+  <section class="section archi">
+    <div class="container archi__grid">
+      <div class="stack" data-reveal>
+        <p class="eyebrow">Architectes et décorateurs</p>
+        <h2>Vous concevez des lieux ? Travaillons <span class="hl hl-anim">ensemble</span>.</h2>
+      </div>
+      <div class="stack" data-reveal style="--d:1">
+        <p class="lead">La pièce aveugle de votre prochain projet peut devenir sa signature.</p>
+        <p>
+          Nous vous fournissons fiches techniques, échantillons et simulations sous 48 heures pour vos présentations, et nous
+          posons dans le respect de votre projet et de votre relation client.
+        </p>
+        <a class="btn btn--ghost" href="/contact/?demande=partenaire">Devenir partenaire</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. FAQ courte -->
+  <section class="section section--tint">
+    <div class="container faq-home">
+      <div class="stack">
+        <p class="eyebrow">Questions</p>
+        <h2>Vos questions, nos <span class="hl hl-anim">réponses</span></h2>
+        <p>Pose, lumière, prix, entretien : tout ce qu’on nous demande avant une démonstration.</p>
+        <a class="link" href="/faq/">Toutes les questions <span aria-hidden="true">→</span></a>
+      </div>
+      <FaqList items={homeFaq} />
+    </div>
+  </section>
+
+  <!-- 15. Urgence + formulaire -->
+  <section class="section contact-home" id="demonstration">
+    <div class="container contact-home__grid">
+      <div class="contact-home__aside stack">
+        <p class="eyebrow">Démonstration gratuite</p>
+        <h2>Voyons ce que votre pièce peut <span class="hl hl-anim">devenir</span></h2>
+        <p>
+          L’hiver est le moment idéal pour transformer une pièce sans gêner votre activité. Réservez votre démonstration
+          maintenant pour être prêt avant Pâques, le Festival et l’été.
+        </p>
+        <p class="small">Nous vous rappelons sous 24 heures ouvrées.</p>
+      </div>
+      <div class="contact-home__form">
+        <ContactForm id="form-accueil" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Promesse */
+  .hero {
+    overflow-x: clip;
+    padding-block: clamp(2rem, 1rem + 3vw, 4rem) clamp(3rem, 2rem + 3vw, 5rem);
+  }
+  .hero__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .hero__text {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 620px;
+  }
+  .hero__note {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .hero__note::before {
+    content: '';
+    width: 22px;
+    height: 2px;
+    background: var(--jaune);
+    flex: none;
+  }
+  @media (min-width: 1000px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 4rem;
+    }
+    .hero__text h1 {
+      font-size: clamp(3.5rem, 2rem + 2.6vw, 4rem);
+    }
+  }
+
+  /* Arguments chiffrés */
+  .proof {
+    border-block: var(--stroke) solid var(--bleu);
+  }
+  .proof__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .proof__item {
+    padding: 1.75rem 1.25rem 1.75rem 0;
+    display: grid;
+    gap: 0.15rem;
+    align-content: start;
+  }
+  .proof__item:nth-child(2n) {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--bleu-20);
+  }
+  .proof__item:nth-child(n + 3) {
+    border-top: 1px solid var(--bleu-20);
+  }
+  .proof__value {
+    font-family: var(--titre);
+    font-weight: 700;
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .proof__label {
+    font-weight: 700;
+  }
+  @media (min-width: 1000px) {
+    .proof__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .proof__item {
+      padding: 2.25rem 1.75rem;
+      border-top: 0 !important;
+    }
+    .proof__item + .proof__item {
+      border-left: 1px solid var(--bleu-20);
+    }
+    .proof__item:first-child {
+      padding-left: 0;
+    }
+  }
+
+  /* Problème */
+  .problem__grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .problem__title {
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+    max-width: 15ch;
+  }
+  .problem__body {
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+  }
+  .scenes {
+    display: grid;
+    border-top: 1px solid var(--bleu-20);
+  }
+  .scenes li {
+    font-family: var(--titre);
+    font-weight: 700;
+    font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+    letter-spacing: -0.015em;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--bleu-20);
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .scenes li::before {
+    content: '';
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    border: 2px solid var(--bleu);
+    flex: none;
+  }
+  @media (min-width: 1000px) {
+    .problem__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+    }
+  }
+
+  /* Fausse solution */
+  .false__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .false__text {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .false__text .lead {
+    max-width: 52ch;
+  }
+  .false__media :global(.false__frame) {
+    border-color: var(--blanc);
+  }
+  @media (min-width: 1000px) {
+    .false__grid {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 4.5rem;
+    }
+  }
+
+  /* Mécanisme */
+  .mech__grid {
+    display: grid;
+    gap: 3rem;
+  }
+  .mech__media {
+    max-width: 460px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .mech__list {
+    display: grid;
+    counter-reset: mech;
+    border-top: 1px solid var(--bleu-20);
+  }
+  .mech__list li {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1.4rem 0 1.4rem 3rem;
+    border-bottom: 1px solid var(--bleu-20);
+    position: relative;
+  }
+  .mech__list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.55rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--jaune) 0 42%, transparent 43%), var(--blanc);
+    border: 2px solid var(--bleu);
+  }
+  @media (min-width: 1000px) {
+    .mech__grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 5rem;
+      align-items: start;
+    }
+    .mech__media {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      max-width: none;
+    }
+  }
+
+  /* Gamme */
+  .range__block + .range__block {
+    margin-top: 3.5rem;
+  }
+  .range__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Vidéo */
+  .video__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .video__text {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  .video__media :global(.video__frame img) {
+    animation: slow-drift 24s ease-in-out infinite alternate;
+  }
+  @keyframes slow-drift {
+    from {
+      transform: scale(1.02) translate3d(-1%, 0, 0);
+    }
+    to {
+      transform: scale(1.08) translate3d(1%, -1%, 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .video__media :global(.video__frame img) {
+      animation: none;
+    }
+  }
+  @media (min-width: 1000px) {
+    .video__grid {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 4.5rem;
+    }
+  }
+
+  .center-row {
+    margin-top: 3rem;
+    justify-content: center;
+  }
+
+  /* Promesse honnête */
+  .honest {
+    margin-top: 3rem;
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.75rem, 1rem + 3vw, 3rem);
+    border: var(--stroke) solid var(--bleu);
+    border-radius: var(--radius);
+    background: var(--blanc);
+    border-left: 10px solid var(--jaune);
+  }
+  @media (min-width: 900px) {
+    .honest {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 3rem;
+    }
+  }
+
+  /* Engagements */
+  .commit__list {
+    display: grid;
+    gap: 1rem;
+  }
+  .commit__list li {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    border: 1.5px solid rgb(255 255 255 / 0.4);
+    border-radius: var(--radius);
+  }
+  .commit__list li h3 {
+    font-size: 1.1875rem;
+  }
+  .commit__note {
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 760px) {
+    .commit__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .commit__list {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  /* Architectes */
+  .archi__grid {
+    display: grid;
+    gap: 2rem;
+    padding: clamp(2rem, 1rem + 4vw, 4rem);
+    border-radius: var(--radius);
+    border: var(--stroke) solid var(--bleu);
+    position: relative;
+    overflow: hidden;
+  }
+  .archi__grid::after {
+    content: '';
+    position: absolute;
+    width: 220px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--jaune);
+    right: -90px;
+    top: -90px;
+  }
+  .archi__grid > * {
+    position: relative;
+    z-index: 1;
+  }
+  .archi__grid .btn {
+    justify-self: start;
+  }
+  @media (min-width: 900px) {
+    .archi__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+  }
+
+  /* FAQ */
+  .faq-home {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 1000px) {
+    .faq-home {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 5rem;
+      align-items: start;
+    }
+  }
+
+  /* Contact */
+  .contact-home__grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .contact-home__form {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    border: var(--stroke) solid var(--bleu);
+    border-radius: var(--radius);
+  }
+  @media (min-width: 1100px) {
+    .contact-home__grid {
+      grid-template-columns: 0.7fr 1.3fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .contact-home__aside {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import { categories } from '../data/products';
+
+const checklist = [
+  'Les dimensions approximatives du mur ou du plafond concerné',
+  'L’emplacement de la prise électrique la plus proche',
+  'Les horaires où la pièce est libre',
+];
+---
+
+<Base
+  title="Merci, votre demande est bien reçue | Luméa"
+  description="Votre demande de démonstration est bien reçue. Nous vous rappelons sous 24 heures ouvrées."
+  noindex
+  cta={false}
+>
+  <section class="thanks">
+    <div class="container--narrow thanks__inner">
+      <div class="thanks__sun" aria-hidden="true"></div>
+      <p class="eyebrow">Demande reçue</p>
+      <h1>Merci, nous vous rappelons sous 24 heures <span class="hl hl-anim">ouvrées</span>.</h1>
+      <p class="lead">Pour préparer la démonstration, notez si vous le pouvez :</p>
+      <ul role="list" class="ticks thanks__list">
+        {checklist.map((c) => <li>{c}</li>)}
+      </ul>
+      <p>Si vous avez joint une photo, votre simulation arrive sous 48 heures.</p>
+      <div class="btn-row">
+        <a class="btn" href="/">Retour à l’accueil</a>
+        <a class="btn btn--ghost" href={categories.fenetres.path}>Voir les fenêtres</a>
+        <a class="btn btn--ghost" href={categories.plafonds.path}>Voir les plafonds</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .thanks {
+    padding-block: clamp(4rem, 3rem + 5vw, 8rem);
+    overflow: hidden;
+  }
+  .thanks__inner {
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+  .thanks__inner > *:not(.thanks__sun) {
+    position: relative;
+  }
+  .thanks__inner h1 {
+    font-size: clamp(2.25rem, 1.5rem + 2.8vw, 3.5rem);
+    max-width: 18ch;
+  }
+  .thanks__list {
+    font-weight: 600;
+  }
+  .thanks__sun {
+    position: absolute;
+    width: clamp(160px, 22vw, 280px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--jaune);
+    right: clamp(-140px, -6vw, -40px);
+    top: -40px;
+    opacity: 0.9;
+  }
+  @media (max-width: 700px) {
+    .thanks__sun {
+      width: 140px;
+      right: -70px;
+      top: -70px;
+    }
+  }
+</style>
